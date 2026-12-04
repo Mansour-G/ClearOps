@@ -1,0 +1,4 @@
+flask>=3.1
+psycopg[binary]>=3.2
+vercel-blob>=0.6
+anthropic>=2.16

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('login') }}{% endblock %}
+{% block anon %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="logo-pill">Clear<span class="ops">Ops</span></div>
+    <h2>{{ t('login') }}</h2>
+    {% with messages = get_flashed_messages() %}
+      {% for msg in messages %}<div class="flash warn">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+    <form method="post" action="{{ url_for('auth.login') }}">
+      <div class="field">
+        <label>{{ t('email') }}</label>
+        <input type="email" name="email" placeholder="{{ t('email_placeholder') }}" required>
+      </div>
+      <div class="field">
+        <label>{{ t('password') }}</label>
+        <input type="password" name="password" placeholder="{{ t('password_placeholder') }}" required>
+      </div>
+      <button class="btn btn-primary">{{ t('enter') }}</button>
+    </form>
+    <p class="muted" style="margin-top:14px">{{ t('login_hint') }}</p>
+  </div>
+  <p class="auth-foot">{{ t('login_footnote') }}</p>
+</div>
+{% endblock %}
+{% block content %}{# logged-in users never see this page #}{% endblock %}

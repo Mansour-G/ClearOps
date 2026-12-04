@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge, due_cell, assignee_cell with context %}
+{% set active_nav = 'dept_tasks' %}
+{% block title %}{{ t('nav_dept_tasks') }}{% endblock %}
+{% block content %}
+<div class="toprow">
+  <h1>{{ t('nav_dept_tasks') }}</h1>
+  <div class="actions"><a class="btn btn-primary" href="{{ url_for('tasks.create') }}">{{ t('create_task') }}</a></div>
+</div>
+
+<div class="tabs">
+  <a href="?tab=all" class="{{ 'active' if tab == 'all' }}">{{ t('filter_all') }}</a>
+  <a href="?tab=unassigned" class="{{ 'active' if tab == 'unassigned' }}">{{ t('unassigned') }}</a>
+  <a href="?tab=pending" class="{{ 'active' if tab == 'pending' }}">{{ t('tab_pending') }}</a>
+  <a href="?tab=overdue" class="{{ 'active' if tab == 'overdue' }}">{{ t('overdue') }}</a>
+  <a href="?tab=blocked" class="{{ 'active' if tab == 'blocked' }}">{{ t('st_BLOCKED') }}</a>
+</div>
+
+<div class="card">
+  <table class="list">
+    <thead><tr><th>{{ t('task_title_col') }}</th><th>{{ t('assignee') }}</th><th>{{ t('priority') }}</th><th>{{ t('status') }}</th><th>{{ t('due') }}</th><th>{{ t('actions') }}</th></tr></thead>
+    <tbody>
+    {% for task in tasks %}
+      <tr>
+        <td><a href="{{ url_for('tasks.detail', task_id=task.id) }}"><b>{{ task.title }}</b></a></td>
+        <td>{{ assignee_cell(task) }}</td>
+        <td>{{ t('pr_' + task.priority) }}</td>
+        <td>{{ status_badge(task.status) }}</td>
+        <td>{{ due_cell(task) }}</td>
+        <td style="white-space:nowrap">
+          <a class="btn btn-sm btn-secondary" href="{{ url_for('tasks.detail', task_id=task.id) }}">{{ t('open_details') }}</a>
+          {% if task.status != 'COMPLETED' %}
+            <a class="btn btn-sm btn-secondary" href="{{ url_for('tasks.edit', task_id=task.id) }}">{{ t('reassign') if task.assignee_membership_id else t('assign_member_btn') }}</a>
+          {% endif %}
+          {% if task.status == 'PENDING_APPROVAL' %}
+            <a class="btn btn-sm btn-primary" href="{{ url_for('tasks.review', task_id=task.id) }}">{{ t('review_submission') }}</a>
+          {% endif %}
+          {% if task.status != 'COMPLETED' %}
+            <button type="button" class="btn btn-sm btn-danger" onclick="delTask({{ task.id }}, this)">{{ t('delete_task') }}</button>
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6"><div class="empty">{{ t('no_tasks_today') }}</div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="footnote">{{ t('dept_tasks_footnote') }}</p>
+
+<dialog id="dlg-delete">
+  <h3>{{ t('delete_modal_title') }}</h3>
+  <p class="small">{{ t('delete_explain') }}</p>
+  <div class="danger-box">{{ t('delete_completed_warn') }}</div>
+  <form method="post" id="del-form">
+    <div class="field"><label>{{ t('delete_reason_opt') }}</label>
+      <input type="text" name="reason" placeholder="{{ t('delete_reason_placeholder') }}"></div>
+    <div class="form-actions">
+      <button class="btn btn-danger-solid">{{ t('confirm_delete') }}</button>
+      <button type="button" class="btn btn-secondary" onclick="this.closest('dialog').close()">{{ t('cancel') }}</button>
+    </div>
+  </form>
+  <p class="muted" style="text-align:center">{{ t('delete_footnote') }}</p>
+</dialog>
+<script>
+function delTask(id, el) {
+  var f = document.getElementById('del-form');
+  f.action = '/tasks/' + id + '/delete';
+  document.getElementById('dlg-delete').showModal();
+}
+</script>
+{% endblock %}

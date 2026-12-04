@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% set active_nav = 'projects' %}
+{% block title %}{{ t('projects_title') }}{% endblock %}
+{% block content %}
+<div class="toprow">
+  <h1>{{ t('projects_title') }}</h1>
+  {% if can_create %}
+  <div class="actions"><button class="btn btn-primary" onclick="dlg('dlg-new-project')">{{ t('create_project') }}</button></div>
+  {% endif %}
+</div>
+
+<div class="tabs">
+  <a href="?tab=active" class="{{ 'active' if tab == 'active' }}">{{ t('tab_active') }}</a>
+  <a href="?tab=completed" class="{{ 'active' if tab == 'completed' }}">{{ t('tab_completed_prj') }}</a>
+  <a href="?tab=archived" class="{{ 'active' if tab == 'archived' }}">{{ t('tab_archived') }}</a>
+</div>
+
+<div class="card">
+  <table class="list">
+    <thead><tr><th>{{ t('project_col_name') }}</th><th>{{ t('participating_depts') }}</th><th>{{ t('tasks_count') }}</th><th>{{ t('period') }}</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr class="rowlink" onclick="location='{{ url_for('ceo.project_detail', project_id=r.p.id) }}'">
+        <td><b>{{ r.p.name }}</b></td>
+        <td>{{ r.depts | join(' · ') or t('none') }}</td>
+        <td>{{ r.n }}</td>
+        <td>{% if r.p.start_date and r.p.due_date %}{{ t('from_to', a=r.p.start_date, b=r.p.due_date) }}{% else %}{{ t('no_dates') }}{% endif %}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4"><div class="empty">{{ t('no_projects') }}</div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card" style="background:var(--sunken); box-shadow:none">
+  <b class="small">{{ t('projects_footnote_b') }}</b>
+  <div class="small">{{ t('projects_footnote') }}</div>
+</div>
+
+{% if can_create %}
+<dialog id="dlg-new-project">
+  <h3>{{ t('create_project') }}</h3>
+  <form method="post" action="{{ url_for('ceo.project_new') }}">
+    <div class="field"><label>{{ t('project_name_req') }}</label><input type="text" name="name" required></div>
+    <div class="field"><label>{{ t('description') }}</label><input type="text" name="description"></div>
+    <div class="field"><label>{{ t('period') }}</label>
+      <div style="display:flex; gap:10px">
+        <input type="date" name="start_date"><input type="date" name="due_date">
+      </div></div>
+    <div class="form-actions">
+      <button class="btn btn-primary">{{ t('create_project') }}</button>
+      <button type="button" class="btn btn-secondary" onclick="this.closest('dialog').close()">{{ t('cancel') }}</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
+{% endblock %}

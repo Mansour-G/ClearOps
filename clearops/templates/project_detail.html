@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge, assignee_cell with context %}
+{% set active_nav = 'projects' %}
+{% block title %}{{ p.name }}{% endblock %}
+{% block content %}
+<div class="toprow">
+  <div>
+    <div class="breadcrumb"><a href="{{ url_for('ceo.projects') }}">{{ t('projects_title') }}</a> / {{ p.name }}</div>
+    <h1>{{ p.name }}</h1>
+  </div>
+  <div class="actions">
+    {% if p.status == 'ACTIVE' %}<span class="badge st-COMPLETED">{{ t('prj_active') }}</span>
+    {% elif p.status == 'COMPLETED' %}<span class="badge st-IN_PROGRESS">{{ t('prj_completed') }}</span>
+    {% else %}<span class="badge st-NEW">{{ t('prj_archived') }}</span>{% endif %}
+  </div>
+</div>
+
+<div class="card">
+  {% set period = (t('from_to', a=p.start_date, b=p.due_date) if p.start_date and p.due_date else t('no_dates')) %}
+  <div class="small">{{ t('period_line', period=period, depts=(depts | join(' · ') or t('none')), n=tasks|length) }}</div>
+  {% if p.description %}<div class="muted" style="margin-top:4px">{{ p.description }}</div>{% endif %}
+  {% if can_manage %}
+  <form method="post" style="margin-top:10px; display:flex; gap:8px; align-items:center">
+    <input type="hidden" name="action" value="set_status">
+    <select name="status" class="btn btn-secondary btn-sm" style="border-radius:999px">
+      <option value="ACTIVE" {{ 'selected' if p.status == 'ACTIVE' }}>{{ t('prj_active') }}</option>
+      <option value="COMPLETED" {{ 'selected' if p.status == 'COMPLETED' }}>{{ t('prj_completed') }}</option>
+      <option value="ARCHIVED" {{ 'selected' if p.status == 'ARCHIVED' }}>{{ t('prj_archived') }}</option>
+    </select>
+    <button class="btn btn-sm btn-ghost">{{ t('save_changes') }}</button>
+  </form>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3>{{ t('project_tasks') }}</h3>
+  <table class="list">
+    <thead><tr><th>{{ t('task_title_col') }}</th><th>{{ t('department') }}</th><th>{{ t('assignee') }}</th><th>{{ t('status') }}</th></tr></thead>
+    <tbody>
+    {% for task in tasks %}
+      <tr class="rowlink" onclick="location='{{ url_for('tasks.detail', task_id=task.id) }}'">
+        <td><b>{{ task.title }}</b></td>
+        <td>{{ task.dept_name }}</td>
+        <td>{{ assignee_cell(task) }}</td>
+        <td>{{ status_badge(task.status) }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4"><div class="empty">{{ t('no_tasks_today') }}</div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if can_manage and unlinked %}
+  <form method="post" style="margin-top:14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+    <input type="hidden" name="action" value="link">
+    <select name="task_id" style="flex:1; min-width:220px; border:1px solid var(--border); border-radius:10px; padding:9px 12px">
+      {% for u in unlinked %}<option value="{{ u.id }}">{{ u.title }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-secondary">{{ t('link_task') }}</button>
+  </form>
+  {% endif %}
+</div>
+<p class="footnote">{{ t('project_detail_footnote') }}</p>
+{% endblock %}

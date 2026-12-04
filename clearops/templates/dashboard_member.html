@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import kpi with context %}
+{% set active_nav = 'dashboard' %}
+{% block title %}{{ t('nav_my_dashboard') }}{% endblock %}
+{% block content %}
+<div class="toprow">
+  <h1>{{ t('welcome', name=me.full_name) }}</h1>
+  <div class="actions">
+    <a class="btn btn-secondary" href="{{ url_for('tasks.notifications') }}">{{ t('notifications') }} {{ unread_count or '' }}</a>
+  </div>
+</div>
+
+<div class="kpis">
+  {{ kpi(counts.current, t('my_dash_current'), dark=true) }}
+  {{ kpi(counts.upcoming, t('my_dash_upcoming')) }}
+  {{ kpi(counts.overdue, t('my_dash_overdue'), '', 'c-late') }}
+  {{ kpi(counts.pending, t('tab_pending'), '', 'c-pend') }}
+</div>
+
+<h3>{{ t('my_dash_current') }}</h3>
+<div class="task-cards">
+  {% for task in tasks %}
+  <div class="task-card">
+    <div><span class="badge st-{{ task.status }}">{{ t('st_' + task.status) }}</span></div>
+    <b>{{ task.title }}</b>
+    <div class="muted">{{ t('dept_title', name=task.dept_name) }} · {{ task.project_name or t('no_project') }}</div>
+    {% if task.id in blockers %}
+      <div class="small c-block-text">{{ t('blocker_label', text=blockers[task.id].description) }}</div>
+    {% elif task.status == 'PENDING_APPROVAL' and manager %}
+      <div class="small">{{ t('reviewer_label', name=manager.full_name) }}</div>
+    {% elif att_counts.get(task.id) %}
+      <div class="small">{{ t('attachments_n', n=att_counts[task.id]) }}</div>
+    {% endif %}
+    <div class="foot">
+      {% set days = overdue_days(task) %}
+      {% if days > 0 %}<span class="c-late-text">{{ t('overdue_days', n=days) }}</span>
+      {% elif task.due_date %}{{ t('due') }} {{ task.due_date }}{% else %}{{ t('none') }}{% endif %}
+    </div>
+    <a class="btn btn-primary btn-sm" href="{{ url_for('tasks.detail', task_id=task.id) }}">{{ t('open_task') }}</a>
+  </div>
+  {% endfor %}
+  <div class="task-card dashed">{{ t('report_blocker_card') }}</div>
+</div>
+<p class="footnote">{{ t('member_dash_footnote') }}</p>
+{% endblock %}

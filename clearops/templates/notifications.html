@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% set active_nav = 'notifications' %}
+{% block title %}{{ t('notifications_title') }}{% endblock %}
+{% block content %}
+<div class="toprow">
+  <h1>{{ t('notifications_title') }}</h1>
+  <div class="actions">
+    <form method="post" action="{{ url_for('tasks.read_all') }}">
+      <button class="btn btn-secondary">{{ t('mark_all_read') }}</button>
+    </form>
+  </div>
+</div>
+
+<div class="tabs">
+  <a href="?tab=unread" class="{{ 'active' if tab == 'unread' }}">{{ t('tab_unread') }}</a>
+  <a href="?tab=all" class="{{ 'active' if tab == 'all' }}">{{ t('filter_all') }}</a>
+</div>
+
+<div class="card">
+  <table class="list">
+    {% for n in rows %}
+    <tr>
+      <td style="width:160px"><span class="badge nt-{{ n.event_type }}">{{ t('nt_' + n.event_type) }}</span></td>
+      <td {% if not n.read_at %}style="font-weight:700"{% endif %}>
+        {% if n.entity_type == 'TASK' and n.entity_id %}<a href="{{ url_for('tasks.detail', task_id=n.entity_id) }}">{{ n.body }}</a>{% else %}{{ n.body }}{% endif %}
+      </td>
+      <td class="muted" style="white-space:nowrap">{{ n.actor_name }} · {{ n.created_at[:16] }}</td>
+    </tr>
+    {% else %}
+    <tr><td><div class="empty">{{ t('no_notifications') }}</div></td></tr>
+    {% endfor %}
+  </table>
+</div>
+<p class="footnote">{{ t('notif_footnote') }}</p>
+{% endblock %}

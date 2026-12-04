@@ -1,0 +1,12 @@
+clearops.db
+*.db
+*.bak*
+uploads/
+.env
+.env.*
+.vercel/
+__pycache__/
+*.pyc
+
+.vercel
+.env*

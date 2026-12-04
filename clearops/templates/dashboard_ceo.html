@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import kpi with context %}
+{% set active_nav = 'dashboard' %}
+{% block title %}{{ t('nav_dashboard') }}{% endblock %}
+{% block content %}
+<div class="toprow">
+  <div>
+    <h1>{{ t('welcome', name=me.full_name) }}</h1>
+    <div class="tabs" style="margin:10px 0 0">
+      <a href="?period=month" class="{{ 'active' if period == 'month' }}">{{ t('this_month') }}</a>
+      <a href="?period=quarter" class="{{ 'active' if period == 'quarter' }}">{{ t('this_quarter') }}</a>
+      <a href="?period=all" class="{{ 'active' if period == 'all' }}">{{ t('all_time') }}</a>
+    </div>
+  </div>
+  <div class="actions">
+    <a class="btn btn-secondary" href="{{ url_for('tasks.notifications') }}">{{ t('notifications') }} {{ unread_count or '' }}</a>
+    <a class="btn btn-primary" href="{{ url_for('tasks.create') }}">{{ t('create_task') }}</a>
+  </div>
+</div>
+
+{% set period_label = t('this_month') if period == 'month' else (t('this_quarter') if period == 'quarter' else t('all_time')) %}
+<div class="kpis">
+  {{ kpi(stats.total, t('kpi_total_tasks'), t('kpi_total_sub', period=period_label), dark=true) }}
+  {{ kpi(stats.completed, t('kpi_completed'), t('kpi_completed_sub')) }}
+  {{ kpi(stats.overdue, t('overdue'), t('kpi_overdue_sub'), 'c-late') }}
+  {{ kpi(stats.blocked, t('kpi_blocked'), t('kpi_blocked_sub'), 'c-block') }}
+</div>
+
+<div class="card">
+  <h3>{{ t('dept_summary') }}</h3>
+  <table class="list">
+    <thead><tr>
+      <th>{{ t('department') }}</th><th>{{ t('col_total') }}</th><th>{{ t('kpi_completed') }}</th>
+      <th>{{ t('col_in_progress') }}</th><th class="c-late-text">{{ t('overdue') }}</th>
+      <th class="c-block-text">{{ t('kpi_blocked') }}</th><th>{{ t('completion_rate') }}</th>
+    </tr></thead>
+    <tbody>
+    {% for r in dept_rows %}
+      <tr class="rowlink" onclick="location='{{ url_for('ceo.department_detail', dept_id=r.dept.id) }}'">
+        <td><b>{{ r.dept.name }}</b></td>
+        <td>{{ r.stats.total }}</td>
+        <td>{{ r.stats.completed }}</td>
+        <td>{{ r.stats.in_progress }}</td>
+        <td class="c-late-text">{{ r.stats.overdue }}</td>
+        <td class="c-block-text">{{ r.stats.blocked }}</td>
+        <td>{{ r.stats.pct }}%</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="form-actions" style="justify-content:flex-start; margin-top:14px">
+    <a class="btn btn-secondary" href="{{ url_for('ceo.departments') }}">{{ t('open_depts_details') }}</a>
+  </div>
+</div>
+<p class="footnote">{{ t('ceo_dash_footnote') }}</p>
+{% endblock %}

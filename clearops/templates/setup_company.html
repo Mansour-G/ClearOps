@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('company_setup') }}{% endblock %}
+{% block content %}
+<h1>{{ t('company_setup') }}</h1>
+<div class="stepper">
+  <span class="step-pill active">{{ t('setup_step1') }}</span>
+  <span class="step-pill">{{ t('setup_step2') }}</span>
+  <span class="step-pill">{{ t('setup_step3') }}</span>
+</div>
+<div class="card" style="max-width:640px; margin-inline:auto">
+  <h3>{{ t('company_data') }}</h3>
+  <form method="post">
+    <div class="field">
+      <label>{{ t('company_name_req') }}</label>
+      <input type="text" name="name" value="{{ company.name }}" placeholder="{{ t('company_name_placeholder') }}" required>
+    </div>
+    <div class="field">
+      <label>{{ t('company_slug') }}</label>
+      <input type="text" name="slug" value="{{ company.slug }}" placeholder="athar-ops" dir="ltr">
+    </div>
+    <div class="field">
+      <label>{{ t('default_locale') }}</label>
+      <div style="display:flex; gap:10px">
+        <label class="btn {{ 'btn-primary' if company.default_locale == 'ar' else 'btn-secondary' }}" style="flex:1">
+          <input type="radio" name="locale" value="ar" {{ 'checked' if company.default_locale == 'ar' }} hidden> {{ t('arabic') }}
+        </label>
+        <label class="btn {{ 'btn-primary' if company.default_locale == 'en' else 'btn-secondary' }}" style="flex:1">
+          <input type="radio" name="locale" value="en" {{ 'checked' if company.default_locale == 'en' }} hidden> English
+        </label>
+      </div>
+    </div>
+    <div class="form-actions" style="justify-content:flex-end">
+      <button class="btn btn-primary">{{ t('next') }}</button>
+    </div>
+  </form>
+</div>
+<p class="footnote">{{ t('setup1_footnote') }}</p>
+{% endblock %}

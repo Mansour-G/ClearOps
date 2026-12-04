@@ -1,0 +1,10 @@
+# Local data must never be uploaded to Vercel
+clearops.db
+*.db
+*.bak*
+uploads/
+.env
+.env.*
+__pycache__/
+*.pyc
+test_acceptance.py

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="{{ 'ar' if tdir() == 'rtl' else 'en' }}" dir="{{ tdir() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}ClearOps{% endblock %} · ClearOps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='clearops.css') }}">
+{# Turbo: links and forms update the page without a full reload; links are
+   prefetched on hover. A redirect back to the same page morphs it in place
+   and keeps the scroll position. #}
+<meta name="turbo-refresh-method" content="morph">
+<meta name="turbo-refresh-scroll" content="preserve">
+<script src="{{ url_for('static', filename='turbo.js') }}" defer></script>
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body dir="{{ tdir() }}">
+{% if membership %}
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-top">
+      <a class="logo-pill" href="{{ url_for(home_endpoint) }}" title="{{ t('home') }}">Clear<span class="ops">Ops</span></a>
+      <button type="button" class="menu-toggle" aria-controls="sidebar-menu" aria-expanded="false"
+              aria-label="{{ t('menu') }}" onclick="toggleMenu(this)">
+        <span class="menu-icon" aria-hidden="true"></span>
+        {% if unread_count %}<span class="badge-n">{{ unread_count }}</span>{% endif %}
+      </button>
+    </div>
+    <div class="sidebar-menu" id="sidebar-menu">
+    <nav class="nav">
+      {% if membership.role == 'CEO' %}
+        <a href="{{ url_for('ceo.dashboard') }}" class="{{ 'active' if active_nav == 'dashboard' }}">{{ t('nav_dashboard') }}</a>
+        <a href="{{ url_for('ceo.departments') }}" class="{{ 'active' if active_nav == 'departments' }}">{{ t('nav_departments') }}</a>
+        <a href="{{ url_for('tasks.create') }}" class="{{ 'active' if active_nav == 'tasks' }}">{{ t('nav_tasks') }}</a>
+        <a href="{{ url_for('ceo.projects') }}" class="{{ 'active' if active_nav == 'projects' }}">{{ t('nav_projects') }}</a>
+        <a href="{{ url_for('ceo.org') }}" class="{{ 'active' if active_nav == 'org' }}">{{ t('nav_org') }}</a>
+        <a href="{{ url_for('tasks.notifications') }}" class="{{ 'active' if active_nav == 'notifications' }}">{{ t('nav_notifications') }} {% if unread_count %}<span class="badge-n">{{ unread_count }}</span>{% endif %}</a>
+        <a href="{{ url_for('tasks.activity') }}" class="{{ 'active' if active_nav == 'activity' }}">{{ t('nav_activity') }}</a>
+      {% elif membership.role == 'DEPARTMENT_MANAGER' %}
+        <a href="{{ url_for('mgr.dashboard') }}" class="{{ 'active' if active_nav == 'dashboard' }}">{{ t('nav_dept_dashboard') }}</a>
+        <a href="{{ url_for('mgr.dept_tasks') }}" class="{{ 'active' if active_nav == 'dept_tasks' }}">{{ t('nav_dept_tasks') }}</a>
+        <a href="{{ url_for('mgr.members') }}" class="{{ 'active' if active_nav == 'members' }}">{{ t('nav_team_members') }}</a>
+        <a href="{{ url_for('mgr.blockers') }}" class="{{ 'active' if active_nav == 'blockers' }}">{{ t('nav_blockers') }}</a>
+        <a href="{{ url_for('ceo.projects') }}" class="{{ 'active' if active_nav == 'projects' }}">{{ t('nav_projects') }}</a>
+        <a href="{{ url_for('tasks.notifications') }}" class="{{ 'active' if active_nav == 'notifications' }}">{{ t('nav_notifications') }} {% if unread_count %}<span class="badge-n">{{ unread_count }}</span>{% endif %}</a>
+        <a href="{{ url_for('tasks.activity') }}" class="{{ 'active' if active_nav == 'activity' }}">{{ t('nav_dept_activity') }}</a>
+      {% else %}
+        <a href="{{ url_for('member.dashboard') }}" class="{{ 'active' if active_nav == 'dashboard' }}">{{ t('nav_my_dashboard') }}</a>
+        <a href="{{ url_for('member.my_tasks') }}" class="{{ 'active' if active_nav == 'my_tasks' }}">{{ t('nav_my_tasks') }}</a>
+        <a href="{{ url_for('member.dept_tasks_ro') }}" class="{{ 'active' if active_nav == 'dept_tasks' }}">{{ t('nav_member_dept_tasks') }}</a>
+        <a href="{{ url_for('tasks.notifications') }}" class="{{ 'active' if active_nav == 'notifications' }}">{{ t('nav_notifications') }} {% if unread_count %}<span class="badge-n">{{ unread_count }}</span>{% endif %}</a>
+      {% endif %}
+      {% if assistant_enabled %}
+        <a href="{{ url_for('assistant.page') }}" class="{{ 'active' if active_nav == 'assistant' }}">{{ t('nav_assistant') }}</a>
+      {% endif %}
+    </nav>
+    <div class="user-card">
+      <b>{{ me.full_name }}</b>
+      {% if membership.role == 'CEO' %}{{ t('role_CEO') }}
+      {% elif membership.role == 'DEPARTMENT_MANAGER' %}{{ t('role_short_DEPARTMENT_MANAGER') }}{% if my_dept %} · {{ my_dept.name }}{% endif %}
+      {% else %}{{ t('role_short_TEAM_MEMBER') }}{% if my_dept %} · {{ my_dept.name }}{% endif %}{% endif %}
+      {% if membership.role == 'DEPARTMENT_MANAGER' and my_depts|length > 1 %}
+      <div class="small" style="margin-top:4px">{{ t('switch_department') }}:
+        {% for d in my_depts %}
+          {% if my_dept and d.id == my_dept.id %}<b>{{ d.name }}</b>
+          {% else %}<a href="{{ url_for('mgr.switch_department', dept_id=d.id) }}">{{ d.name }}</a>{% endif %}
+          {% if not loop.last %}·{% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+      <div style="margin-top:6px; display:flex; gap:10px;">
+        <a href="{{ url_for('auth.logout') }}" data-turbo="false">{{ t('logout') }}</a>
+        <a href="{{ url_for('auth.set_lang', code='en' if tdir() == 'rtl' else 'ar') }}" data-turbo="false">{{ 'EN' if tdir() == 'rtl' else 'ع' }}</a>
+      </div>
+    </div>
+    </div>
+  </aside>
+  <main class="content">
+    {% with messages = get_flashed_messages() %}
+      {% for msg in messages %}<div class="flash">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% else %}
+  {% block anon %}{% endblock %}
+{% endif %}
+</body>
+</html>

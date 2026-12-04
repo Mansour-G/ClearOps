@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% set active_nav = 'org' %}
+{% block title %}{{ t('org_title') }}{% endblock %}
+{% block content %}
+<div class="toprow"><h1>{{ t('org_title') }}</h1></div>
+
+<div class="grid2" style="align-items:start">
+  <div class="card">
+    <h3>{{ t('departments') }}</h3>
+    <table class="list">
+      <thead><tr><th>{{ t('department') }}</th><th>{{ t('department_manager') }}</th></tr></thead>
+      <tbody>
+      {% for d in depts %}
+        <tr><td><b>{{ d.row.name }}</b></td>
+        <td>{% if d.manager %}{{ d.manager.full_name }}{% elif d.pending_manager %}{{ d.pending_manager.full_name }} ({{ t('invite_pending') }}){% else %}<span class="muted">{{ t('not_assigned_yet') }}</span>{% endif %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <div class="form-actions">
+      <button class="btn btn-secondary" onclick="dlg('dlg-add-dept')">{{ t('add_department') }}</button>
+      <button class="btn btn-secondary" onclick="dlg('dlg-change-mgr')">{{ t('change_dept_manager') }}</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>{{ t('members') }}</h3>
+    <table class="list">
+      <thead><tr><th>{{ t('member') }}</th><th>{{ t('dept_role') }}</th><th>{{ t('status') }}</th><th></th></tr></thead>
+      <tbody>
+      {% for m in members %}
+        <tr>
+          <td><b>{{ m.full_name }}</b><div class="muted" dir="ltr" style="text-align:end">{{ m.email }}</div></td>
+          <td>{{ m.dept_name or invited_depts.get(m.id) or t('none') }} · {{ t('role_short_' + m.role) }}</td>
+          <td>{% if m.status == 'ACTIVE' %}<span class="badge st-COMPLETED">{{ t('member_active') }}</span>{% else %}<span class="badge st-NEW">{{ t('member_pending') }}</span>{% endif %}</td>
+          <td>{% if m.status == 'INVITED' and m.invite_token %}
+            <button type="button" class="btn btn-sm btn-ghost" onclick="navigator.clipboard.writeText(location.origin + '/activate/{{ m.invite_token }}'); this.textContent='✓'">{{ t('copy') }}</button>
+          {% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <div class="form-actions">
+      <button class="btn btn-primary" onclick="dlg('dlg-invite')">{{ t('invite_member') }}</button>
+      <button class="btn btn-secondary" onclick="dlg('dlg-move')">{{ t('move_member') }}</button>
+    </div>
+  </div>
+</div>
+<p class="footnote">{{ t('org_footnote') }}</p>
+
+<dialog id="dlg-add-dept">
+  <h3>{{ t('add_department') }}</h3>
+  <form method="post">
+    <input type="hidden" name="action" value="add_dept">
+    <div class="field"><label>{{ t('department_name') }}</label><input type="text" name="name" required></div>
+    <div class="field"><label>{{ t('description') }}</label><input type="text" name="description"></div>
+    <div class="form-actions"><button class="btn btn-primary">{{ t('add_department') }}</button>
+    <button type="button" class="btn btn-secondary" onclick="this.closest('dialog').close()">{{ t('cancel') }}</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-change-mgr">
+  <h3>{{ t('change_dept_manager') }}</h3>
+  <form method="post">
+    <input type="hidden" name="action" value="change_manager">
+    <div class="field"><label>{{ t('department') }}</label>
+      <select name="department_id">{% for d in all_depts %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label>{{ t('department_manager') }}</label>
+      <select name="membership_id">{% for a in actives %}<option value="{{ a.id }}">{{ a.full_name }}</option>{% endfor %}</select></div>
+    <div class="form-actions"><button class="btn btn-primary">{{ t('change_dept_manager') }}</button>
+    <button type="button" class="btn btn-secondary" onclick="this.closest('dialog').close()">{{ t('cancel') }}</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-invite">
+  <h3>{{ t('invite_member') }}</h3>
+  <form method="post">
+    <input type="hidden" name="action" value="invite">
+    <div class="field"><label>{{ t('email') }}</label><input type="email" name="email" required></div>
+    <div class="field"><label>{{ t('full_name') }}</label><input type="text" name="full_name"></div>
+    <div class="field"><label>{{ t('department') }}</label>
+      <select name="department_id">{% for d in all_depts %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label>{{ t('role') }}</label>
+      <select name="role">
+        <option value="TEAM_MEMBER">{{ t('role_short_TEAM_MEMBER') }}</option>
+        <option value="DEPARTMENT_MANAGER">{{ t('role_short_DEPARTMENT_MANAGER') }}</option>
+      </select></div>
+    <div class="sunken-box">{{ t('activation_link_note') }}</div>
+    <div class="form-actions"><button class="btn btn-primary">{{ t('send_invite') }}</button>
+    <button type="button" class="btn btn-secondary" onclick="this.closest('dialog').close()">{{ t('cancel') }}</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-move">
+  <h3>{{ t('move_member') }}</h3>
+  <form method="post">
+    <input type="hidden" name="action" value="move_member">
+    <div class="field"><label>{{ t('member') }}</label>
+      <select name="membership_id">{% for a in actives %}<option value="{{ a.id }}">{{ a.full_name }}</option>{% endfor %}</select></div>
+    <div class="field"><label>{{ t('department') }}</label>
+      <select name="department_id">{% for d in all_depts %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}</select></div>
+    <div class="form-actions"><button class="btn btn-primary">{{ t('move_member') }}</button>
+    <button type="button" class="btn btn-secondary" onclick="this.closest('dialog').close()">{{ t('cancel') }}</button></div>
+  </form>
+</dialog>
+{% endblock %}

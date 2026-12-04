@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% set active_nav = 'departments' %}
+{% block title %}{{ t('dept_overview_title') }}{% endblock %}
+{% block content %}
+<div class="toprow">
+  <h1>{{ t('dept_overview_title') }}</h1>
+  <div class="actions">
+    <a class="btn btn-secondary" href="{{ url_for('tasks.notifications') }}">{{ t('notifications') }} {{ unread_count or '' }}</a>
+  </div>
+</div>
+<div class="dept-cards">
+  {% for c in cards %}
+  <div class="card" style="margin-bottom:0">
+    <h3>{{ t('dept_title', name=c.dept.name) }}</h3>
+    <div class="dept-card-inner">
+      <div>
+        <div class="muted">{{ t('dept_card_mgr', name=(c.manager.full_name if c.manager else t('not_assigned_yet'))) }}</div>
+        <div class="small" style="margin-top:8px">
+          {{ t('col_total') }} {{ c.stats.total }} · {{ t('kpi_completed') }} {{ c.stats.completed }}<br>
+          {{ t('col_in_progress') }} {{ c.stats.in_progress }} · <span class="c-late-text">{{ t('overdue') }} {{ c.stats.overdue }}</span><br>
+          <span class="c-block-text">{{ t('kpi_blocked') }} {{ c.stats.blocked }}</span>
+        </div>
+      </div>
+      <div class="ring" style="--pct: {{ c.stats.pct }}" data-label="{{ c.stats.pct }}%"></div>
+    </div>
+    <div style="margin-top:14px">
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('ceo.department_detail', dept_id=c.dept.id) }}">{{ t('open_dept_details') }}</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

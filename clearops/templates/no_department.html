@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% set active_nav = 'dashboard' %}
+{% block title %}{{ t('no_department_title') }}{% endblock %}
+{% block content %}
+<div class="toprow"><h1>{{ t('no_department_title') }}</h1></div>
+<div class="card">
+  <p class="small">{{ t('no_department_body') }}</p>
+</div>
+{% endblock %}

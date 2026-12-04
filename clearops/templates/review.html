@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge with context %}
+{% set active_nav = 'dept_tasks' %}
+{% block title %}{{ t('review_title') }}{% endblock %}
+{% block content %}
+<div class="toprow">
+  <div>
+    <div class="breadcrumb">
+      {% if membership.role == 'DEPARTMENT_MANAGER' %}
+        <a href="{{ url_for('mgr.dept_tasks') }}">{{ t('nav_dept_tasks') }}</a>
+      {% else %}
+        <a href="{{ url_for('ceo.department_detail', dept_id=task.department_id) }}">{{ t('nav_dept_tasks') }}</a>
+      {% endif %}
+      / {{ task.title }} / {{ t('review_title') }}
+    </div>
+    <h1>{{ t('review_title') }}</h1>
+  </div>
+  <div class="actions">{{ status_badge(task.status) }}</div>
+</div>
+
+<div class="grid2" style="align-items:start">
+  <div class="card">
+    <h3>{{ task.title }}</h3>
+    <p class="small">
+      {{ t('department') }}: {{ task.dept_name }} · {{ t('assignee') }}: {{ task.assignee_name or t('unassigned') }}<br>
+      {{ t('priority') }}: {{ t('pr_' + task.priority) }} · {{ t('due') }} {{ task.due_date or t('none') }}<br>
+      {% if current %}{{ t('submitted_by_member', date=current.submitted_at[:10]) }}{% endif %}
+    </p>
+  </div>
+  <div class="card">
+    <h3>{{ t('sent_attachments') }}</h3>
+    {% for a in attachments %}
+      <div class="small" style="padding:4px 0"><b dir="ltr">{{ a.original_filename }}</b> · {{ '%.1f'|format(a.size_bytes / 1048576) }}
+        <a class="btn btn-sm btn-ghost" href="{{ url_for('tasks.download', att_id=a.id) }}" data-turbo="false">{{ t('download') }}</a></div>
+    {% else %}
+      <div class="empty">{{ t('no_attachments') }}</div>
+    {% endfor %}
+    {% if current and current.submission_note %}
+      <div class="sunken-box">{{ t('member_note', text=current.submission_note) }}</div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <h3>{{ t('previous_reviews') }}</h3>
+  {% for a in approvals %}
+    <div style="display:flex; gap:12px; align-items:center; border-bottom:1px solid #EEF2F5; padding:8px 0">
+      {% if a.decision == 'RETURNED' %}
+        <span class="badge st-IN_PROGRESS">{{ t('returned_with_reason_log') }}</span>
+        <span class="small">{{ a.decided_at[:10] if a.decided_at }} · {{ a.reviewer_name }} · {{ a.review_note }}</span>
+      {% elif a.decision == 'APPROVED' %}
+        <span class="badge st-COMPLETED">{{ t('act_APPROVED') }}</span>
+        <span class="small">{{ a.decided_at[:10] if a.decided_at }} · {{ a.reviewer_name }}</span>
+      {% else %}
+        <span class="badge st-PENDING_APPROVAL">{{ t('submitted_log') }}</span>
+        <span class="small">{{ a.submitted_at[:10] }} · {{ a.submitter_name }} · {{ a.submission_note or t('first_submission') }}</span>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
+
+{% if task.status == 'PENDING_APPROVAL' %}
+<div class="form-actions">
+  <form method="post" action="{{ url_for('tasks.approve', task_id=task.id) }}">
+    <button class="btn btn-primary">{{ t('approve_task') }}</button>
+  </form>
+  <button class="btn btn-secondary" onclick="dlg('dlg-return')">{{ t('return_with_reason') }}</button>
+</div>
+{% endif %}
+<p class="footnote">{{ t('review_footnote') }}</p>
+
+{# ---------- نافذة الإعادة مع سبب (شاشة 22) ---------- #}
+<dialog id="dlg-return">
+  <h3>{{ t('return_modal_title') }}</h3>
+  <p class="small">{{ t('task_label', title=task.title) }}<br>
+  {% if task.assignee_name %}{{ t('notify_will_reach', name=task.assignee_name) }}{% endif %}</p>
+  <div class="transition-line">
+    {{ status_badge('PENDING_APPROVAL') }} {{ status_badge('IN_PROGRESS') }} <span>{{ t('state_transition') }}</span>
+  </div>
+  <form method="post" action="{{ url_for('tasks.return_task', task_id=task.id) }}">
+    <div class="field"><label>{{ t('return_reason_req') }}</label>
+      <textarea name="reason" placeholder="{{ t('return_reason_placeholder') }}" required></textarea>
+      <div class="hint c-late-text">{{ t('return_reason_warn') }}</div></div>
+    <div class="sunken-box">{{ t('return_reason_logged') }}</div>
+    <div class="form-actions">
+      <button class="btn btn-primary">{{ t('return_task_btn') }}</button>
+      <button type="button" class="btn btn-secondary" onclick="this.closest('dialog').close()">{{ t('cancel') }}</button>
+    </div>
+  </form>
+  <p class="muted" style="text-align:center">{{ t('return_footnote') }}</p>
+</dialog>
+{% endblock %}

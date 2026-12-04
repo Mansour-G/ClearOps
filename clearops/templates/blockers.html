@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% set active_nav = 'blockers' %}
+{% block title %}{{ t('blockers_title') }}{% endblock %}
+{% block content %}
+<div class="toprow"><h1>{{ t('blockers_title') }}</h1></div>
+
+<div class="tabs">
+  <a href="?tab=open" class="{{ 'active' if tab == 'open' }}">{{ t('tab_open') }}</a>
+  <a href="?tab=escalated" class="{{ 'active' if tab == 'escalated' }}">{{ t('tab_escalated') }}</a>
+  <a href="?tab=resolved" class="{{ 'active' if tab == 'resolved' }}">{{ t('tab_resolved') }}</a>
+</div>
+
+{% for b in rows %}
+<div class="blocker-card">
+  <div class="head">
+    {% if b.status == 'OPEN' %}<span class="badge st-BLOCKED">{{ t('blocker_open_badge') }}</span>
+    {% elif b.status == 'ESCALATED' %}<span class="badge st-PENDING_APPROVAL">{{ t('blocker_escalated_badge') }}</span>
+    {% else %}<span class="badge st-COMPLETED">{{ t('blocker_resolved_badge') }}</span>{% endif %}
+    <h3 style="margin:0">{{ b.task_title }}</h3>
+  </div>
+  <div class="small">{{ t('blocker_reason', text=b.description) }}</div>
+  <div class="muted">
+    {% if b.status == 'ESCALATED' %}
+      {{ t('blocker_escalated_line', name=b.reporter_name, date=b.created_at[:10], edate=(b.escalated_at or '')[:10]) }}
+    {% else %}
+      {{ t('blocker_reported_line', name=b.reporter_name, date=b.created_at[:10]) }}
+    {% endif %}
+  </div>
+  {% if b.ceo_decision_note %}
+    <div class="sunken-box">{{ t('ceo_decision_recorded', text=b.ceo_decision_note) }}</div>
+  {% elif b.status == 'ESCALATED' %}
+    <div class="sunken-box">{{ t('await_ceo_decision') }}</div>
+  {% endif %}
+  {% if b.resolution_note and b.status != 'OPEN' %}
+    <div class="small" style="margin-top:6px">{{ t('resolution_note') }}: {{ b.resolution_note }}</div>
+  {% endif %}
+  <div class="acts">
+    {% if b.status == 'OPEN' %}
+      <button class="btn btn-primary btn-sm" onclick="dlg('dlg-resolve-{{ b.id }}')">{{ t('resolve_blocker') }}</button>
+      <form method="post" action="{{ url_for('tasks.escalate', blocker_id=b.id) }}" style="display:inline">
+        <button class="btn btn-secondary btn-sm">{{ t('escalate_to_ceo') }}</button>
+      </form>
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('tasks.detail', task_id=b.task_id) }}">{{ t('open_task') }}</a>
+    {% elif b.status == 'ESCALATED' %}
+      <button class="btn btn-secondary btn-sm" onclick="dlg('dlg-action-{{ b.id }}')">{{ t('record_action') }}</button>
+      <button class="btn btn-primary btn-sm" onclick="dlg('dlg-resolve-{{ b.id }}')" {{ 'disabled' if not b.ceo_decision_note }}>{{ t('resume_task') }}</button>
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('tasks.detail', task_id=b.task_id) }}">{{ t('open_task') }}</a>
+    {% else %}
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('tasks.detail', task_id=b.task_id) }}">{{ t('open_task') }}</a>
+    {% endif %}
+  </div>
+</div>
+
+<dialog id="dlg-resolve-{{ b.id }}">
+  <h3>{{ t('resolve_blocker') }} · {{ b.task_title }}</h3>
+  <form method="post" action="{{ url_for('tasks.resolve', blocker_id=b.id) }}">
+    <div class="field"><label>{{ t('resolution_note') }}</label>
+      <textarea name="note" placeholder="{{ t('resolution_placeholder') }}">{{ b.resolution_note or '' }}</textarea></div>
+    <div class="form-actions">
+      <button class="btn btn-primary">{{ t('resume_task') }}</button>
+      <button type="button" class="btn btn-secondary" onclick="this.closest('dialog').close()">{{ t('cancel') }}</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-action-{{ b.id }}">
+  <h3>{{ t('record_action') }} · {{ b.task_title }}</h3>
+  <form method="post" action="{{ url_for('tasks.record_action', blocker_id=b.id) }}">
+    <div class="field"><label>{{ t('resolution_note') }}</label>
+      <textarea name="note" placeholder="{{ t('resolution_placeholder') }}">{{ b.resolution_note or '' }}</textarea></div>
+    <div class="form-actions">
+      <button class="btn btn-primary">{{ t('record_action') }}</button>
+      <button type="button" class="btn btn-secondary" onclick="this.closest('dialog').close()">{{ t('cancel') }}</button>
+    </div>
+  </form>
+</dialog>
+{% else %}
+<div class="card"><div class="empty">{{ t('no_blockers') }}</div></div>
+{% endfor %}
+
+<p class="footnote">{{ t('blockers_footnote') }}</p>
+{% endblock %}

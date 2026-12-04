@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import kpi with context %}
+{% set active_nav = 'dashboard' %}
+{% block title %}{{ t('nav_dept_dashboard') }}{% endblock %}
+{% block content %}
+<div class="toprow">
+  <h1>{{ t('dept_dashboard_title', name=dept.name) }}</h1>
+  <div class="actions">
+    <a class="btn btn-secondary" href="{{ url_for('tasks.notifications') }}">{{ t('notifications') }} {{ unread_count or '' }}</a>
+    <a class="btn btn-primary" href="{{ url_for('tasks.create') }}">{{ t('create_task') }}</a>
+  </div>
+</div>
+
+<div class="kpis">
+  {{ kpi(stats.total, t('kpi_dept_total'), dark=true) }}
+  {{ kpi(stats.unassigned, t('unassigned')) }}
+  {{ kpi(stats.in_progress, t('col_in_progress'), '', 'c-prog') }}
+  {{ kpi(stats.overdue, t('overdue'), '', 'c-late') }}
+  {{ kpi(stats.pending, t('kpi_pending_approval'), '', 'c-pend') }}
+  {{ kpi(stats.blocked, t('kpi_blocked'), '', 'c-block') }}
+</div>
+
+<div class="grid2" style="align-items:start">
+  <div class="card">
+    <h3>{{ t('task_distribution') }}</h3>
+    <table class="list">
+      <thead><tr><th>{{ t('member') }}</th><th>{{ t('col_assigned') }}</th><th class="c-late-text">{{ t('overdue') }}</th></tr></thead>
+      <tbody>
+      {% for r in load %}
+        <tr><td>{{ r.name }}</td><td>{{ r.assigned }}</td><td class="c-late-text">{{ r.overdue }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>{{ t('blockers_need_action') }}</h3>
+    {% for b in blockers %}
+      <div style="border-bottom:1px solid #EEF2F5; padding:10px 0">
+        <span class="badge st-BLOCKED">{{ t('blocked_prefix') }} · {{ b.task_title }}</span>
+        <div class="small" style="margin-top:6px">{{ b.description }} · {{ t('reported_by', name=b.reporter_name, date=b.created_at[:10]) }}</div>
+      </div>
+    {% else %}
+      <div class="empty">{{ t('no_blockers') }}</div>
+    {% endfor %}
+    <div class="form-actions" style="margin-top:12px">
+      <a class="btn btn-secondary" href="{{ url_for('mgr.blockers') }}">{{ t('open_blockers_btn') }}</a>
+    </div>
+  </div>
+</div>
+<p class="footnote">{{ t('mgr_dash_footnote') }}</p>
+{% endblock %}

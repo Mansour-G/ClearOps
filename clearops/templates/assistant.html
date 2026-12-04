@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% set active_nav = 'assistant' %}
+{% block title %}{{ t('assistant_title') }}{% endblock %}
+{% block content %}
+<div class="toprow">
+  <div>
+    <h1>{{ t('assistant_title') }}</h1>
+    <div class="muted">{{ t('assistant_intro') }}</div>
+  </div>
+  <div class="actions"><span class="badge st-NEW" id="left">{{ t('assistant_left', n=left) }}</span></div>
+</div>
+
+<div class="card chat">
+  <div class="chat-log" id="chat-log" aria-live="polite"></div>
+  <div class="chat-suggest" id="chat-suggest">
+    <button type="button" class="btn btn-ghost btn-sm" data-q="{{ t('assistant_s1') }}">{{ t('assistant_s1') }}</button>
+    <button type="button" class="btn btn-ghost btn-sm" data-q="{{ t('assistant_s2') }}">{{ t('assistant_s2') }}</button>
+    <button type="button" class="btn btn-ghost btn-sm" data-q="{{ t('assistant_s3') }}">{{ t('assistant_s3') }}</button>
+  </div>
+  <form class="chat-form" id="chat-form" data-turbo="false">
+    <textarea id="chat-input" rows="2" maxlength="800" placeholder="{{ t('assistant_placeholder') }}" required></textarea>
+    <button class="btn btn-primary" id="chat-send">{{ t('assistant_send') }}</button>
+  </form>
+</div>
+<p class="footnote">{{ t('assistant_privacy') }}</p>
+
+<script>
+(function () {
+  var T = {you: {{ t('assistant_you')|tojson }}, bot: {{ t('assistant_bot')|tojson }},
+           wait: {{ t('assistant_thinking')|tojson }}, left: {{ t('assistant_left', n='__N__')|tojson }},
+           fail: {{ t('assistant_err_unavailable')|tojson }}};
+  var log = document.getElementById('chat-log'), form = document.getElementById('chat-form'),
+      input = document.getElementById('chat-input'), send = document.getElementById('chat-send'),
+      history = [];
+
+  function bubble(who, text, cls) {
+    var el = document.createElement('div');
+    el.className = 'msg ' + cls;
+    var name = document.createElement('b');
+    name.textContent = who;
+    var body = document.createElement('div');
+    body.className = 'msg-body';
+    body.textContent = text;
+    el.appendChild(name); el.appendChild(body);
+    log.appendChild(el);
+    log.scrollTop = log.scrollHeight;
+    return body;
+  }
+
+  function askQ(q) {
+    q = (q || '').trim();
+    if (!q) return;
+    bubble(T.you, q, 'me');
+    var pending = bubble(T.bot, T.wait, 'bot waiting');
+    send.disabled = true; input.value = '';
+    fetch('{{ url_for("assistant.ask") }}', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({question: q, history: history})
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      pending.parentElement.classList.remove('waiting');
+      if (d.ok) {
+        pending.textContent = d.answer;
+        history.push({role: 'user', content: q}, {role: 'assistant', content: d.answer});
+        history = history.slice(-6);
+        document.getElementById('left').textContent = T.left.replace('__N__', d.left);
+      } else {
+        pending.textContent = d.error || T.fail;
+        pending.parentElement.classList.add('err');
+      }
+    }).catch(function () {
+      pending.textContent = T.fail;
+      pending.parentElement.classList.add('err');
+    }).finally(function () { send.disabled = false; input.focus(); });
+  }
+
+  form.addEventListener('submit', function (e) { e.preventDefault(); askQ(input.value); });
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); askQ(input.value); }
+  });
+  document.querySelectorAll('#chat-suggest [data-q]').forEach(function (b) {
+    b.addEventListener('click', function () { askQ(b.getAttribute('data-q')); });
+  });
+})();
+</script>
+{% endblock %}

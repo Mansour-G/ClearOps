@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('company_setup') }}{% endblock %}
+{% block content %}
+<h1>{{ t('company_setup') }}</h1>
+<div class="stepper">
+  <a class="step-pill" href="{{ url_for('ceo.setup_step1') }}">{{ t('setup_step1') }}</a>
+  <a class="step-pill" href="{{ url_for('ceo.setup_step2') }}">{{ t('setup_step2') }}</a>
+  <span class="step-pill active">{{ t('setup_step3') }}</span>
+</div>
+
+<div class="card" style="background:var(--sunken); box-shadow:none">
+  <form method="post" style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end">
+    <input type="hidden" name="action" value="invite">
+    <div class="field" style="flex:2; min-width:200px; margin-bottom:0">
+      <label>{{ t('email') }}</label><input type="email" name="email" required>
+    </div>
+    <div class="field" style="flex:1; min-width:140px; margin-bottom:0">
+      <label>{{ t('department') }}</label>
+      <select name="department_id">{% for d in depts %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}</select>
+    </div>
+    <div class="field" style="flex:1; min-width:140px; margin-bottom:0">
+      <label>{{ t('role') }}</label>
+      <select name="role">
+        <option value="TEAM_MEMBER">{{ t('role_short_TEAM_MEMBER') }}</option>
+        <option value="DEPARTMENT_MANAGER">{{ t('role_short_DEPARTMENT_MANAGER') }}</option>
+      </select>
+    </div>
+    <button class="btn btn-primary">{{ t('send_invite') }}</button>
+  </form>
+</div>
+
+<div class="card">
+  <table class="list">
+    <thead><tr><th>{{ t('email') }}</th><th>{{ t('department') }}</th><th>{{ t('role') }}</th><th>{{ t('invite_status') }}</th><th>{{ t('activation_link') }}</th></tr></thead>
+    <tbody>
+    {% for i in invites %}
+      <tr>
+        <td dir="ltr" style="text-align:end">{{ i.email }}</td>
+        <td>{{ i.dept_name or t('none') }}</td>
+        <td>{{ t('role_short_' + i.role) if i.role != 'CEO' else t('role_CEO') }}</td>
+        <td>{% if i.status == 'ACTIVE' %}<span class="badge st-COMPLETED">{{ t('invite_active') }}</span>{% else %}<span class="badge st-NEW">{{ t('invite_pending') }}</span>{% endif %}</td>
+        <td>{% if i.status == 'INVITED' and i.invite_token %}
+          <button type="button" class="btn btn-sm btn-ghost" onclick="navigator.clipboard.writeText(location.origin + '/activate/{{ i.invite_token }}'); this.textContent='✓'">{{ t('copy') }}</button>
+        {% else %}{{ t('none') }}{% endif %}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5"><div class="empty">{{ t('none') }}</div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="muted">{{ t('activation_link_note') }}</p>
+</div>
+
+<div class="form-actions" style="justify-content:center">
+  <form method="post"><input type="hidden" name="action" value="finish"><button class="btn btn-primary">{{ t('finish_setup') }}</button></form>
+  <a class="btn btn-secondary" href="{{ url_for('ceo.setup_step2') }}">{{ t('previous') }}</a>
+</div>
+<p class="footnote">{{ t('setup3_footnote') }}</p>
+{% endblock %}

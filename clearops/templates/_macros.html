@@ -1,0 +1,53 @@
+{% macro status_badge(status) -%}
+<span class="badge st-{{ status }}">{{ t('st_' + status) }}</span>
+{%- endmacro %}
+
+{% macro due_cell(task) -%}
+  {%- set days = overdue_days(task) -%}
+  {%- if days > 0 -%}
+    <span class="c-late-text">{{ t('overdue_days', n=days) }}</span>
+  {%- elif task.due_date -%}
+    {{ task.due_date }}
+  {%- else -%}
+    {{ t('none') }}
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro assignee_cell(task) -%}
+  {%- if task.assignee_name -%}{{ task.assignee_name }}{%- else -%}<span class="muted">{{ t('unassigned') }}</span>{%- endif -%}
+{%- endmacro %}
+
+{% macro kpi(num, label, sub='', color='', dark=false) -%}
+<div class="kpi {{ 'dark' if dark }}">
+  <div class="num {{ color }}">{{ num }}</div>
+  <div class="lbl {{ color }}">{{ label }}</div>
+  {% if sub %}<div class="sub">{{ sub }}</div>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro task_table(tasks, show_assignee=true, show_priority=true, show_project=false, link=true) -%}
+<table class="list">
+  <thead><tr>
+    <th>{{ t('task_title_col') }}</th>
+    {% if show_project %}<th>{{ t('project_col') }}</th>{% endif %}
+    {% if show_assignee %}<th>{{ t('assignee') }}</th>{% endif %}
+    {% if show_priority %}<th>{{ t('priority') }}</th>{% endif %}
+    <th>{{ t('status') }}</th>
+    <th>{{ t('due') }}</th>
+  </tr></thead>
+  <tbody>
+  {% for task in tasks %}
+    <tr class="{{ 'rowlink' if link }}" {% if link %}onclick="location='{{ url_for('tasks.detail', task_id=task.id) }}'"{% endif %}>
+      <td><b>{{ task.title }}</b></td>
+      {% if show_project %}<td>{{ task.project_name or t('no_project') }}</td>{% endif %}
+      {% if show_assignee %}<td>{{ assignee_cell(task) }}</td>{% endif %}
+      {% if show_priority %}<td>{{ t('pr_' + task.priority) }}</td>{% endif %}
+      <td>{{ status_badge(task.status) }}</td>
+      <td>{{ due_cell(task) }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6"><div class="empty">{{ t('no_tasks_today') }}</div></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{%- endmacro %}

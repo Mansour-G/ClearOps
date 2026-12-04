@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import kpi, task_table with context %}
+{% set active_nav = 'departments' %}
+{% block title %}{{ t('dept_title', name=dept.name) }}{% endblock %}
+{% block content %}
+<div class="toprow">
+  <div>
+    <div class="breadcrumb"><a href="{{ url_for('ceo.departments') }}">{{ t('nav_departments') }}</a> / {{ t('dept_title', name=dept.name) }}</div>
+    <h1>{{ t('dept_title', name=dept.name) }}</h1>
+    <div class="muted">{{ t('dept_card_mgr', name=(manager.full_name if manager else t('not_assigned_yet'))) }} · {{ t('members_count', n=members|length) }}</div>
+  </div>
+</div>
+
+<div class="kpis">
+  {{ kpi(stats.total, t('kpi_total_tasks'), dark=true) }}
+  {{ kpi(stats.completed, t('kpi_completed')) }}
+  {{ kpi(stats.overdue, t('overdue'), '', 'c-late') }}
+  {{ kpi(stats.blocked, t('kpi_blocked'), '', 'c-block') }}
+</div>
+
+{% if escalated %}
+<div class="card">
+  <h3>{{ t('tab_escalated') }}</h3>
+  {% for b in escalated %}
+    <div class="blocker-card" style="box-shadow:none; border:1px solid var(--border)">
+      <div class="head"><span class="badge st-PENDING_APPROVAL">{{ t('blocker_escalated_badge') }}</span> <b>{{ b.task_title }}</b></div>
+      <div class="small">{{ t('blocker_reason', text=b.description) }}</div>
+      <div class="muted">{{ t('blocker_escalated_line', name=b.reporter_name, date=b.created_at[:10], edate=(b.escalated_at or '')[:10]) }}</div>
+      {% if b.ceo_decision_note %}<div class="sunken-box">{{ t('ceo_decision_recorded', text=b.ceo_decision_note) }}</div>{% endif %}
+      <div class="acts"><a class="btn btn-primary btn-sm" href="{{ url_for('tasks.detail', task_id=b.task_id) }}">{{ t('open_task') }}</a></div>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="card">
+  <h3>{{ t('dept_tasks') }}</h3>
+  {{ task_table(tasks) }}
+  <div class="form-actions" style="margin-top:12px">
+    <a class="btn btn-secondary" href="{{ url_for('tasks.create') }}">{{ t('create_task') }}</a>
+  </div>
+</div>
+<p class="footnote">{{ t('dept_detail_footnote') }}</p>
+{% endblock %}

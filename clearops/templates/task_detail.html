@@ -1,0 +1,216 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge with context %}
+{% set active_nav = 'my_tasks' if membership.role == 'TEAM_MEMBER' else ('dept_tasks' if membership.role == 'DEPARTMENT_MANAGER' else 'departments') %}
+{% block title %}{{ task.title }}{% endblock %}
+{% block content %}
+<div class="toprow">
+  <div>
+    <div class="breadcrumb">
+      {% if membership.role == 'TEAM_MEMBER' %}
+        <a href="{{ url_for('member.my_tasks') }}">{{ t('nav_my_tasks') }}</a>
+      {% elif membership.role == 'DEPARTMENT_MANAGER' %}
+        <a href="{{ url_for('mgr.dept_tasks') }}">{{ t('nav_dept_tasks') }}</a>
+      {% else %}
+        <a href="{{ url_for('ceo.department_detail', dept_id=task.department_id) }}">{{ t('nav_dept_tasks') }}</a>
+      {% endif %}
+      / {{ task.title }}
+    </div>
+    <h1>{{ task.title }}</h1>
+  </div>
+  <div class="actions">{{ status_badge(task.status) }}
+    {% set days = overdue_days(task) %}
+    {% if days > 0 %}<span class="badge st-LATE">{{ t('overdue_days', n=days) }}</span>{% endif %}
+  </div>
+</div>
+
+{% if membership.role == 'CEO' and blocker and blocker.status == 'ESCALATED' %}
+<div class="card" style="border:1px solid var(--st-pend-fg)">
+  <h3>{{ t('escalated_blocker_box') }}</h3>
+  <div class="small">{{ t('blocker_reason', text=blocker.description) }}</div>
+  <div class="muted">{{ t('blocker_escalated_line', name=blocker.reporter_name, date=blocker.created_at[:10], edate=(blocker.escalated_at or '')[:10]) }}</div>
+  {% if blocker.ceo_decision_note %}
+    <div class="sunken-box">{{ t('ceo_decision_recorded', text=blocker.ceo_decision_note) }}</div>
+  {% else %}
+    <form method="post" action="{{ url_for('tasks.ceo_decision', blocker_id=blocker.id) }}" style="margin-top:10px">
+      <div class="field"><label>{{ t('ceo_decision') }}</label>
+        <textarea name="note" placeholder="{{ t('ceo_decision_placeholder') }}" required></textarea></div>
+      <button class="btn btn-primary">{{ t('record_decision') }}</button>
+    </form>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="grid2" style="align-items:start">
+  <div class="card">
+    <h3>{{ t('task_data') }}</h3>
+    <p class="small">
+      {{ t('department') }}: {{ task.dept_name }} · {{ t('project_col') }}: {{ task.project_name or t('no_project') }}<br>
+      {{ t('assignee') }}: {{ task.assignee_name or t('unassigned') }} · {{ t('priority') }}: {{ t('pr_' + task.priority) }}<br>
+      {{ task.start_date or t('none') }} · {{ t('due') }} {{ task.due_date or t('none') }}<br>
+      {{ t('created_by', name=task.creator_name) }}
+    </p>
+    {% if blocker and membership.role != 'CEO' %}
+      <div class="sunken-box c-block-text">{{ t('blocker_label', text=blocker.description) }}
+        {% if blocker.status == 'ESCALATED' %} · {{ t('blocker_escalated_badge') }}{% endif %}
+        {% if blocker.ceo_decision_note %}<br>{{ t('ceo_decision_recorded', text=blocker.ceo_decision_note) }}{% endif %}
+      </div>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h3>{{ t('description') }}</h3>
+    <p class="small">{{ task.description or t('none') }}</p>
+  </div>
+</div>
+
+<div class="card">
+  <h3>{{ t('attachments_deliverables') }}</h3>
+  {% for a in attachments %}
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #EEF2F5; padding:7px 0">
+      <div class="small"><b dir="ltr">{{ a.original_filename }}</b> · {{ '%.1f'|format(a.size_bytes / 1048576) }} {{ 'م.ب' if tdir() == 'rtl' else 'MB' }} · {{ t('uploaded_by', name=a.uploader_name, date=a.uploaded_at[:10]) }}</div>
+      <div>
+        <a class="btn btn-sm btn-ghost" href="{{ url_for('tasks.download', att_id=a.id) }}" data-turbo="false">{{ t('download') }}</a>
+        {% if a.uploaded_by_membership_id == membership.id and task.status in ('NEW', 'IN_PROGRESS', 'BLOCKED') %}
+        <form method="post" action="{{ url_for('tasks.delete_attachment', att_id=a.id) }}" style="display:inline">
+          <button class="btn btn-sm btn-danger">×</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  {% else %}
+    <div class="empty">{{ t('no_attachments') }}</div>
+  {% endfor %}
+  {% if task.status != 'COMPLETED' and not task.deleted_at %}
+  <form method="post" action="{{ url_for('tasks.attach', task_id=task.id) }}" enctype="multipart/form-data" data-turbo="false" style="margin-top:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+    <input type="file" name="files" multiple>
+    <button class="btn btn-secondary btn-sm">{{ t('attach_files') }}</button>
+    <span class="muted">{{ t('attachment_kinds') }} · {{ t('attachment_multi') }} · {{ t('attachment_not_required') }}</span>
+  </form>
+  {% endif %}
+</div>
+
+<div class="form-actions">
+  {% if can_submit %}
+    <button class="btn btn-primary" onclick="dlg('dlg-submit')">{{ t('submit_for_approval') }}</button>
+  {% endif %}
+  {% if allowed_transitions %}
+    {% for to in allowed_transitions %}
+    <form method="post" action="{{ url_for('tasks.status', task_id=task.id) }}" style="display:inline">
+      <input type="hidden" name="to" value="{{ to }}">
+      <button class="btn btn-secondary">{{ t('start_work') if task.status == 'NEW' else t('resume_task') }}</button>
+    </form>
+    {% endfor %}
+  {% endif %}
+  {% if can_block %}
+    <button class="btn btn-secondary" onclick="dlg('dlg-blocker')">{{ t('report_blocker') }}</button>
+  {% endif %}
+  {% if can_review %}
+    <a class="btn btn-primary" href="{{ url_for('tasks.review', task_id=task.id) }}">{{ t('review_submission') }}</a>
+  {% endif %}
+  {% if can_edit %}
+    <a class="btn btn-secondary" href="{{ url_for('tasks.edit', task_id=task.id) }}">{{ t('edit_task_title') }}</a>
+    <button class="btn btn-secondary" onclick="dlg('dlg-reassign')">{{ t('reassign') if task.assignee_membership_id else t('assign_member_btn') }}</button>
+  {% endif %}
+  {% if can_delete %}
+    <button class="btn btn-danger" onclick="dlg('dlg-delete')">{{ t('delete_task') }}</button>
+  {% endif %}
+</div>
+
+{% if task_activity %}
+<div class="card" style="margin-top:18px">
+  <h3>{{ t('activity_of_task') }}</h3>
+  <table class="list">
+    {% for a in task_activity %}
+    <tr>
+      <td class="muted" style="white-space:nowrap">{{ a.created_at[:16] }}</td>
+      <td>{{ a.actor_name }}</td>
+      <td><span class="badge nt-TASK_ASSIGNED">{{ t('act_' + a.action) }}</span></td>
+      <td class="small">{{ a.detail }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+<p class="footnote">{{ t('task_detail_footnote') }}</p>
+
+{# ---------- نافذة الإرسال للاعتماد (شاشة 19) ---------- #}
+<dialog id="dlg-submit">
+  <h3>{{ t('submit_modal_title') }}</h3>
+  <p class="small">{{ t('task_label', title=task.title) }}<br>
+  {% if manager %}{{ t('reviewer_line', name=manager.full_name, dept=task.dept_name) }}{% endif %}</p>
+  <div class="transition-line">
+    {{ status_badge('IN_PROGRESS') }} {{ status_badge('PENDING_APPROVAL') }} <span>{{ t('state_transition') }}</span>
+  </div>
+  <div class="sunken-box">
+    <b>{{ t('sent_attachments') }}</b>
+    {% for a in attachments %}<div dir="ltr" style="text-align:end">{{ a.original_filename }} · {{ '%.1f'|format(a.size_bytes / 1048576) }}</div>{% else %}<div>{{ t('no_attachments') }}</div>{% endfor %}
+  </div>
+  <form method="post" action="{{ url_for('tasks.submit', task_id=task.id) }}">
+    <div class="field"><label>{{ t('note_to_reviewer') }}</label>
+      <textarea name="note" placeholder="{{ t('note_placeholder') }}"></textarea></div>
+    <div class="form-actions">
+      <button class="btn btn-primary">{{ t('confirm_submit') }}</button>
+      <button type="button" class="btn btn-secondary" onclick="this.closest('dialog').close()">{{ t('cancel') }}</button>
+    </div>
+  </form>
+  <p class="muted" style="text-align:center">{{ t('submit_footnote') }}</p>
+</dialog>
+
+{# ---------- نافذة تسجيل عائق (شاشة 20) ---------- #}
+<dialog id="dlg-blocker">
+  <h3>{{ t('blocker_modal_title') }}</h3>
+  <p class="small">{{ t('task_label', title=task.title) }}<br>
+  {% if manager %}{{ t('notify_will_reach', name=manager.full_name) }}{% endif %}</p>
+  <div class="transition-line">
+    {{ status_badge('IN_PROGRESS') }} {{ status_badge('BLOCKED') }} <span>{{ t('state_transition') }}</span>
+  </div>
+  <form method="post" action="{{ url_for('tasks.report_blocker', task_id=task.id) }}">
+    <div class="field"><label>{{ t('blocker_desc_req') }}</label>
+      <textarea name="description" placeholder="{{ t('blocker_desc_placeholder') }}" required></textarea></div>
+    <div class="sunken-box">{{ t('blocker_date', date=today_str) }}</div>
+    <div class="form-actions">
+      <button class="btn btn-primary">{{ t('record_blocker_btn') }}</button>
+      <button type="button" class="btn btn-secondary" onclick="this.closest('dialog').close()">{{ t('cancel') }}</button>
+    </div>
+  </form>
+  <p class="muted" style="text-align:center">{{ t('blocker_footnote') }}</p>
+</dialog>
+
+{# ---------- نافذة إعادة التوزيع ---------- #}
+{% if can_edit %}
+<dialog id="dlg-reassign">
+  <h3>{{ t('reassign_title') if task.assignee_membership_id else t('assign_member_title') }}</h3>
+  <form method="post" action="{{ url_for('tasks.reassign', task_id=task.id) }}">
+    <div class="field"><label>{{ t('choose_new_assignee') }}</label>
+      <select name="assignee_id">
+        <option value="">—</option>
+        {% for m in dept_mems %}
+          <option value="{{ m.membership_id }}" {{ 'selected' if task.assignee_membership_id == m.membership_id }}>{{ m.full_name }}</option>
+        {% endfor %}
+      </select></div>
+    <div class="form-actions">
+      <button class="btn btn-primary">{{ t('confirm_reassign') if task.assignee_membership_id else t('confirm_assign') }}</button>
+      <button type="button" class="btn btn-secondary" onclick="this.closest('dialog').close()">{{ t('cancel') }}</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
+
+{# ---------- نافذة الحذف الناعم (شاشة 23) ---------- #}
+{% if can_delete %}
+<dialog id="dlg-delete">
+  <h3>{{ t('delete_modal_title') }}</h3>
+  <p class="small">{{ t('task_label', title=task.title) }} {{ status_badge(task.status) }}</p>
+  <p class="small">{{ t('delete_explain') }}</p>
+  <div class="danger-box">{{ t('delete_completed_warn') }}</div>
+  <form method="post" action="{{ url_for('tasks.soft_delete', task_id=task.id) }}">
+    <div class="field"><label>{{ t('delete_reason_opt') }}</label>
+      <input type="text" name="reason" placeholder="{{ t('delete_reason_placeholder') }}"></div>
+    <div class="form-actions">
+      <button class="btn btn-danger-solid">{{ t('confirm_delete') }}</button>
+      <button type="button" class="btn btn-secondary" onclick="this.closest('dialog').close()">{{ t('cancel') }}</button>
+    </div>
+  </form>
+  <p class="muted" style="text-align:center">{{ t('delete_footnote') }}</p>
+</dialog>
+{% endif %}
+{% endblock %}

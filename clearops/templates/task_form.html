@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge with context %}
+{% set active_nav = 'tasks' if membership.role == 'CEO' else 'dept_tasks' %}
+{% block title %}{{ t('create_task_title') if mode == 'create' else t('edit_task_title') }}{% endblock %}
+{% block content %}
+<div class="toprow">
+  <div>
+    <div class="breadcrumb">
+      {% if membership.role == 'CEO' %}
+        <a href="{{ url_for('tasks.create') }}">{{ t('nav_tasks') }}</a>
+      {% else %}
+        <a href="{{ url_for('mgr.dept_tasks') }}">{{ t('nav_dept_tasks') }}</a>
+      {% endif %}
+      / {{ t('create_task_title') if mode == 'create' else t('edit_task_title') }}
+    </div>
+    <h1>{{ t('create_task_title') if mode == 'create' else t('edit_task_title') }}</h1>
+  </div>
+</div>
+
+<div class="card">
+  <form method="post" id="task-form">
+    <div class="grid2">
+      <div class="field">
+        <label>{{ t('dept_fixed') if (fixed_dept and mode == 'edit') else t('dept_required') }}</label>
+        {% if fixed_dept %}
+          <input type="text" value="{{ fixed_dept.name }}" disabled>
+          <input type="hidden" name="department_id" value="{{ fixed_dept.id }}">
+        {% else %}
+          <select name="department_id" id="dept-select" required style="border-color:var(--teal)">
+            <option value="">—</option>
+            {% for d in depts %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}
+          </select>
+        {% endif %}
+      </div>
+      <div class="field">
+        <label>{{ t('task_title_req') }}</label>
+        <input type="text" name="title" value="{{ task.title if task }}" placeholder="{{ t('task_title_placeholder') }}" required>
+      </div>
+      <div class="field">
+        <label>{{ t('assignee_optional') }}</label>
+        <select name="assignee_id" id="assignee-select" {{ 'disabled' if not fixed_dept and mode == 'create' }}>
+          <option value="">—</option>
+          {% if fixed_dept %}
+            {% for m in members_by_dept[fixed_dept.id] %}
+              <option value="{{ m.membership_id }}" {{ 'selected' if task and task.assignee_membership_id == m.membership_id }}>{{ m.full_name }}</option>
+            {% endfor %}
+          {% endif %}
+        </select>
+        {% if mode == 'create' %}<div class="hint">{{ t('assignee_hint') }}</div>{% endif %}
+      </div>
+      <div class="field">
+        <label>{{ t('priority') }}</label>
+        <select name="priority">
+          {% for p in ['LOW','MEDIUM','HIGH','URGENT'] %}
+            <option value="{{ p }}" {{ 'selected' if (task and task.priority == p) or (not task and p == 'MEDIUM') }}>{{ t('pr_' + p) }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>{{ t('project_optional') }}</label>
+        <select name="project_id">
+          <option value="">{{ t('no_project') }}</option>
+          {% for p in projects %}
+            <option value="{{ p.id }}" {{ 'selected' if task and task.project_id == p.id }}>{{ p.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>{{ t('start_due') }}</label>
+        <div style="display:flex; gap:10px">
+          <input type="date" name="start_date" value="{{ task.start_date if task and task.start_date }}">
+          <input type="date" name="due_date" value="{{ task.due_date if task and task.due_date }}">
+        </div>
+      </div>
+      {% if mode == 'edit' %}
+      <div class="field">
+        <label>{{ t('status') }}</label>
+        <div>{{ status_badge(task.status) }} <span class="muted">{{ t('status_lifecycle_hint') }}</span></div>
+      </div>
+      {% endif %}
+    </div>
+    <div class="field">
+      <label>{{ t('task_desc') }}</label>
+      <textarea name="description" placeholder="{{ t('task_desc_placeholder') }}">{{ task.description if task }}</textarea>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary">{{ t('save_task') if mode == 'create' else t('save_changes') }}</button>
+      {% if mode == 'edit' %}
+        <a class="btn btn-secondary" href="{{ url_for('tasks.detail', task_id=task.id) }}">{{ t('cancel') }}</a>
+        <button type="button" class="btn btn-danger" onclick="dlg('dlg-delete')">{{ t('delete_task') }}</button>
+      {% else %}
+        <a class="btn btn-secondary" href="{{ url_for(home_endpoint) }}">{{ t('cancel') }}</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+<p class="footnote">{{ t('create_footnote') if mode == 'create' else t('edit_footnote') }}</p>
+
+{% if mode == 'edit' %}
+<dialog id="dlg-delete">
+  <h3>{{ t('delete_modal_title') }}</h3>
+  <p class="small">{{ t('delete_explain') }}</p>
+  <div class="danger-box">{{ t('delete_completed_warn') }}</div>
+  <form method="post" action="{{ url_for('tasks.soft_delete', task_id=task.id) }}">
+    <div class="field"><label>{{ t('delete_reason_opt') }}</label>
+      <input type="text" name="reason" placeholder="{{ t('delete_reason_placeholder') }}"></div>
+    <div class="form-actions">
+      <button class="btn btn-danger-solid">{{ t('confirm_delete') }}</button>
+      <button type="button" class="btn btn-secondary" onclick="this.closest('dialog').close()">{{ t('cancel') }}</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
+
+{% if not fixed_dept and mode == 'create' %}
+<script>
+var MEMBERS = {{ members_by_dept | tojson }};
+document.getElementById('dept-select').addEventListener('change', function () {
+  var sel = document.getElementById('assignee-select');
+  sel.innerHTML = '<option value="">—</option>';
+  var ms = MEMBERS[this.value] || [];
+  ms.forEach(function (m) {
+    var o = document.createElement('option');
+    o.value = m.membership_id; o.textContent = m.full_name;
+    sel.appendChild(o);
+  });
+  sel.disabled = !this.value;
+});
+</script>
+{% endif %}
+{% endblock %}

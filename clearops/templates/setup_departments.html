@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('company_setup') }}{% endblock %}
+{% block content %}
+<h1>{{ t('company_setup') }}</h1>
+<div class="stepper">
+  <a class="step-pill" href="{{ url_for('ceo.setup_step1') }}">{{ t('setup_step1') }}</a>
+  <span class="step-pill active">{{ t('setup_step2') }}</span>
+  <span class="step-pill">{{ t('setup_step3') }}</span>
+</div>
+<div class="card" style="max-width:820px; margin-inline:auto">
+  <h3>{{ t('departments') }}</h3>
+  <table class="list">
+    <thead><tr><th>{{ t('department_name') }}</th><th>{{ t('description') }}</th><th>{{ t('department_manager') }}</th></tr></thead>
+    <tbody>
+      {% for d in depts %}
+      <tr>
+        <td><b>{{ d.row.name }}</b></td>
+        <td>{{ d.row.description }}</td>
+        <td>{% if d.manager %}{{ d.manager.full_name }}{% elif d.pending_manager %}{{ d.pending_manager.full_name }} ({{ t('invite_pending') }}){% else %}<span class="muted">{{ t('not_assigned_yet') }}</span>{% endif %}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3"><div class="empty">{{ t('none') }}</div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <form method="post" style="margin-top:14px">
+    <input type="hidden" name="action" value="add">
+    <div class="grid2">
+      <div class="field"><label>{{ t('department_name') }}</label><input type="text" name="name" required></div>
+      <div class="field"><label>{{ t('description') }}</label><input type="text" name="description"></div>
+    </div>
+    <button class="btn btn-secondary">{{ t('add_department') }}</button>
+  </form>
+</div>
+<div class="form-actions" style="justify-content:center">
+  <form method="post"><button class="btn btn-primary">{{ t('next') }}</button></form>
+  <a class="btn btn-secondary" href="{{ url_for('ceo.setup_step1') }}">{{ t('previous') }}</a>
+</div>
+<p class="footnote">{{ t('setup2_footnote') }}</p>
+{% endblock %}

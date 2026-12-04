@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import task_table with context %}
+{% set active_nav = 'my_tasks' %}
+{% block title %}{{ t('my_tasks_title') }}{% endblock %}
+{% block content %}
+<div class="toprow"><h1>{{ t('my_tasks_title') }}</h1></div>
+
+<div class="tabs">
+  <a href="?tab=current" class="{{ 'active' if tab == 'current' }}">{{ t('tab_current') }}</a>
+  <a href="?tab=upcoming" class="{{ 'active' if tab == 'upcoming' }}">{{ t('tab_upcoming') }}</a>
+  <a href="?tab=overdue" class="{{ 'active' if tab == 'overdue' }}">{{ t('tab_overdue') }}</a>
+  <a href="?tab=pending" class="{{ 'active' if tab == 'pending' }}">{{ t('tab_pending') }}</a>
+  <a href="?tab=completed" class="{{ 'active' if tab == 'completed' }}">{{ t('tab_completed') }}</a>
+</div>
+
+<div class="card">
+  {{ task_table(tasks, show_assignee=false, show_priority=false, show_project=true) }}
+</div>
+<p class="footnote">{{ t('my_tasks_footnote') }}</p>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% set active_nav = 'activity' %}
+{% block title %}{{ t('activity_title') }}{% endblock %}
+{% block content %}
+<div class="toprow">
+  <h1>{{ t('activity_title') if membership.role == 'CEO' else t('dept_activity_title') }}</h1>
+</div>
+
+<form method="get" class="tabs" style="align-items:center">
+  <select name="period" class="btn btn-secondary btn-sm" onchange="this.form.submit()">
+    <option value="">{{ t('f_period') }}</option>
+    <option value="today" {{ 'selected' if request.args.get('period') == 'today' }}>{{ t('p_today') }}</option>
+    <option value="week" {{ 'selected' if request.args.get('period') == 'week' }}>{{ t('p_week') }}</option>
+    <option value="month" {{ 'selected' if request.args.get('period') == 'month' }}>{{ t('p_month') }}</option>
+  </select>
+  {% if membership.role == 'CEO' %}
+  <select name="dept" class="btn btn-secondary btn-sm" onchange="this.form.submit()">
+    <option value="">{{ t('f_department') }}</option>
+    {% for d in depts %}<option value="{{ d.id }}" {{ 'selected' if request.args.get('dept') == d.id|string }}>{{ d.name }}</option>{% endfor %}
+  </select>
+  {% endif %}
+  <select name="actor" class="btn btn-secondary btn-sm" onchange="this.form.submit()">
+    <option value="">{{ t('f_actor') }}</option>
+    {% for a in actors %}<option value="{{ a.id }}" {{ 'selected' if request.args.get('actor') == a.id|string }}>{{ a.full_name }}</option>{% endfor %}
+  </select>
+  <select name="action" class="btn btn-secondary btn-sm" onchange="this.form.submit()">
+    <option value="">{{ t('f_action') }}</option>
+    {% for a in actions %}<option value="{{ a }}" {{ 'selected' if request.args.get('action') == a }}>{{ t('act_' + a) }}</option>{% endfor %}
+  </select>
+</form>
+
+<div class="card">
+  <table class="list">
+    <thead><tr><th>{{ t('col_time') }}</th><th>{{ t('col_actor') }}</th><th>{{ t('col_entity') }}</th><th>{{ t('col_action') }}</th><th>{{ t('col_detail') }}</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td class="muted" style="white-space:nowrap">{{ r.created_at[:16] }}</td>
+        <td>{{ r.actor_name }}</td>
+        <td>{% if r.entity_type == 'TASK' %}<a href="{{ url_for('tasks.detail', task_id=r.entity_id) }}">{{ r.entity_label }}</a>{% else %}{{ r.entity_label }}{% endif %}</td>
+        <td>
+          {% set cls = {'TASK_CREATED':'nt-TASK_NEW_FOR_DEPT','TASK_UPDATED':'nt-TASK_NEW_FOR_DEPT','STATUS_CHANGED':'nt-TASK_ASSIGNED','TASK_REASSIGNED':'nt-TASK_REASSIGNED','SOFT_DELETED':'nt-SOFT','BLOCKER':'nt-BLOCKER_REPORTED','BLOCKER_ESCALATED':'nt-TASK_SUBMITTED','BLOCKER_RESOLVED':'nt-APPROVAL_APPROVED','SUBMITTED':'nt-TASK_SUBMITTED','APPROVED':'nt-APPROVAL_APPROVED','RETURNED':'nt-APPROVAL_RETURNED'}[r.action] %}
+          <span class="badge {{ cls }}">{{ t('act_' + r.action) }}</span>
+        </td>
+        <td class="small">{{ r.detail }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5"><div class="empty">{{ t('no_activity') }}</div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="footnote">{{ t('activity_footnote') }}</p>
+{% endblock %}

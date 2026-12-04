@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import task_table with context %}
+{% set active_nav = 'members' %}
+{% block title %}{{ t('team_members_title') }}{% endblock %}
+{% block content %}
+<div class="toprow"><h1>{{ t('team_members_title') }}</h1></div>
+
+<div class="card" style="background:var(--sunken); box-shadow:none">
+  <b class="small">{{ t('invite_member_title') }}</b>
+  <form method="post" action="{{ url_for('mgr.invite_member') }}" style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; margin-top:8px">
+    <div class="field" style="flex:2; min-width:200px; margin-bottom:0">
+      <label>{{ t('email') }}</label><input type="email" name="email" required>
+    </div>
+    <div class="field" style="flex:1; min-width:160px; margin-bottom:0">
+      <label>{{ t('full_name') }}</label><input type="text" name="full_name">
+    </div>
+    <button class="btn btn-primary">{{ t('send_invite') }}</button>
+  </form>
+</div>
+
+{% if invites %}
+<div class="card">
+  <h3>{{ t('invite_status') }}</h3>
+  <table class="list">
+    <thead><tr><th>{{ t('email') }}</th><th>{{ t('invite_status') }}</th><th>{{ t('activation_link') }}</th></tr></thead>
+    <tbody>
+    {% for i in invites %}
+      <tr>
+        <td dir="ltr" style="text-align:end">{{ i.email }}</td>
+        <td>{% if i.status == 'ACTIVE' %}<span class="badge st-COMPLETED">{{ t('invite_active') }}</span>{% else %}<span class="badge st-NEW">{{ t('invite_pending') }}</span>{% endif %}</td>
+        <td>{% if i.status == 'INVITED' and i.invite_token %}
+          <button type="button" class="btn btn-sm btn-ghost" onclick="navigator.clipboard.writeText(location.origin + '/activate/{{ i.invite_token }}'); this.textContent='✓'">{{ t('copy') }}</button>
+        {% else %}{{ t('none') }}{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<div class="card">
+  <table class="list">
+    <thead><tr><th>{{ t('member') }}</th><th>{{ t('status') }}</th><th>{{ t('col_assigned') }}</th><th class="c-pend-text">{{ t('col_pending_approval') }}</th><th class="c-late-text">{{ t('col_overdue') }}</th><th></th></tr></thead>
+    <tbody>
+    {% for r in load %}
+      <tr>
+        <td><b>{{ r.name }}</b></td>
+        <td>{% if r.status == 'ACTIVE' %}<span class="badge st-COMPLETED">{{ t('member_active') }}</span>{% else %}<span class="badge st-NEW">{{ t('member_pending') }}</span>{% endif %}</td>
+        <td>{{ r.assigned }}</td>
+        <td class="c-pend-text">{{ r.pending }}</td>
+        <td class="c-late-text">{{ r.overdue }}</td>
+        <td><a class="btn btn-sm btn-secondary" href="?member={{ r.membership_id }}">{{ t('view_member_tasks') }}</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if member_tasks is not none %}
+<div class="card">
+  <h3>{{ member_name }}</h3>
+  {{ task_table(member_tasks, show_assignee=false) }}
+</div>
+{% endif %}
+
+<div class="card" style="background:var(--sunken); box-shadow:none">
+  <b class="small">{{ t('team_footnote_b') }}</b>
+  <div class="small">{{ t('team_footnote') }}</div>
+</div>
+{% endblock %}

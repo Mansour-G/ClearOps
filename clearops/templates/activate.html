@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('activate_account') }}{% endblock %}
+{% block anon %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="logo-pill">Clear<span class="ops">Ops</span></div>
+    <h2>{{ t('activate_account') }}</h2>
+    <p class="muted">{{ t('activate_intro_role', role=role_label) }}</p>
+    {% with messages = get_flashed_messages() %}
+      {% for msg in messages %}<div class="flash warn">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+    <form method="post">
+      <div class="field">
+        <label>{{ t('email') }}</label>
+        <input type="email" value="{{ invite.email }}" disabled>
+      </div>
+      <div class="field">
+        <label>{{ t('password') }}</label>
+        <input type="password" name="password" placeholder="{{ t('password_placeholder') }}" required>
+      </div>
+      <div class="field">
+        <label>{{ t('confirm_password') }}</label>
+        <input type="password" name="password2" placeholder="{{ t('confirm_password_placeholder') }}" required>
+      </div>
+      <button class="btn btn-primary">{{ t('activate_account') }}</button>
+    </form>
+    <p class="muted" style="margin-top:14px">{{ t('activate_hint') }}</p>
+  </div>
+  <p class="auth-foot">{{ t('activate_footnote') }}</p>
+</div>
+{% endblock %}

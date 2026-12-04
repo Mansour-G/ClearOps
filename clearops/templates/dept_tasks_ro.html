@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge, due_cell, assignee_cell with context %}
+{% set active_nav = 'dept_tasks' %}
+{% block title %}{{ t('dept_tasks_ro_title', name=dept.name) }}{% endblock %}
+{% block content %}
+<div class="toprow"><h1>{{ t('dept_tasks_ro_title', name=dept.name) }}</h1></div>
+<div class="readonly-banner">{{ t('readonly_banner') }}</div>
+<div class="card">
+  <table class="list">
+    <thead><tr><th>{{ t('task_title_col') }}</th><th>{{ t('assignee') }}</th><th>{{ t('status') }}</th><th>{{ t('due') }}</th></tr></thead>
+    <tbody>
+    {% for task in tasks %}
+      <tr>
+        <td><b>{{ task.title }}</b></td>
+        <td>{{ assignee_cell(task) }}</td>
+        <td>{{ status_badge(task.status) }}</td>
+        <td>{{ due_cell(task) }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4"><div class="empty">{{ t('no_tasks_today') }}</div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="footnote">{{ t('dept_ro_footnote') }}</p>
+{% endblock %}
