@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#101830"/>
+  <text x="32" y="39" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="700"
+        font-size="25" fill="#FFFFFF" text-anchor="middle" letter-spacing="0.2">Ops</text>
+  <rect x="13" y="45" width="38" height="4" rx="2" fill="#10B0A8"/>
+</svg>
