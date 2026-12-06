@@ -8,3 +8,5 @@ uploads/
 __pycache__/
 *.pyc
 test_acceptance.py
+
+.landing-build/

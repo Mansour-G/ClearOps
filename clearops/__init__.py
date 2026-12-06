@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """ClearOps — application factory."""
 import os
-from flask import Flask, g, session, redirect, url_for, request
+from flask import Flask, g, session, redirect, url_for, request, render_template
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -127,7 +127,9 @@ def create_app(test_config=None):
     @app.route('/')
     def index():
         if not g.get('membership'):
-            return redirect(url_for('auth.login'))
+            if g.get('user'):
+                return redirect(url_for('auth.login'))
+            return render_template('landing.html')
         role = g.membership['role']
         if role == core.ROLE_CEO:
             if g.company and not g.company['setup_done']:

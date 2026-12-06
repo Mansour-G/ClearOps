@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClearOps · رؤية واضحة، تنفيذ منضبط</title>
+<meta name="description" content="منصة تجمع المدير التنفيذي ومدراء الأقسام والفريق على مسار واحد: مهام واضحة، صلاحيات يحكمها الخادم، وعوائق تصل إلى صاحب القرار في وقتها.">
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=Inter:wght@500;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='landing.css') }}">
+</head>
+<body>
+<div class="lp">
+
+<section class="hero" id="top">
+<div class="wrap">
+  <nav class="nav" aria-label="الرئيسية">
+    <a class="brand" href="{{ url_for('index') }}">
+      <span class="mark"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><text x="32" y="38" font-family="Inter, Segoe UI, Arial, sans-serif" font-weight="700" font-size="25" fill="#FFFFFF" text-anchor="middle">Ops</text><rect x="13" y="45" width="38" height="5" rx="2.5" fill="#10B0A8"></rect></svg></span>
+      <span class="word">Clear<span>Ops</span></span>
+    </a>
+    <div class="pills">
+      <a class="on" href="#top">الرئيسية</a>
+      <a href="#features">المزايا</a>
+      <a href="#lifecycle">دورة المهمة</a>
+      <a href="#try">جرّبها</a>
+    </div>
+    <a class="btn-dark" href="{{ url_for('auth.login') }}">فتح المنصة
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="M11 6l-6 6 6 6"></path></svg>
+    </a>
+  </nav>
+
+  <div class="hero-copy">
+    <span class="badge"><b>جديد</b>أكثر من لوحة مهام</span>
+    <h1 class="h">رؤية واضحة لكل قسم، و<em>تنفيذ منضبط</em> لكل مهمة</h1>
+    <p class="sub">منصة تجمع المدير التنفيذي ومدراء الأقسام والفريق على مسار واحد: مهام واضحة، صلاحيات يحكمها الخادم، وعوائق تصل إلى صاحب القرار في وقتها.</p>
+    <a class="cta" href="{{ url_for('auth.login') }}">ابدأ التجربة الآن
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="M11 6l-6 6 6 6"></path></svg>
+    </a>
+    <div class="trust">
+      <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10B0A8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>3 أدوار بصلاحيات مختلفة</span>
+      <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10B0A8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>عربي وإنجليزي</span>
+      <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10B0A8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>28 اختبار قبول</span>
+    </div>
+  </div>
+
+  <div class="shot-wrap">
+    <div class="browser">
+      <div class="bar">
+        <div class="dots"><i style="background:#FF6159"></i><i style="background:#FFBD2E"></i><i style="background:#28C941"></i></div>
+        <div class="url">clearops-five.vercel.app/dashboard</div>
+        <div style="width:45px"></div>
+      </div>
+      <img src="{{ url_for('static', filename='landing/hero-dashboard.jpg') }}" loading="lazy" alt="لوحة المدير التنفيذي في ClearOps: إجمالي المهام ومكتملة ومتأخرة ومتوقفة، وملخص الأقسام">
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="sec" id="features">
+<div class="wrap">
+  <div class="sec-head">
+    <span class="chip"><i><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"></path></svg></i>المزايا</span>
+    <h2 class="h">كل ما يحتاجه فريقك<br>في مكان واحد</h2>
+    <p class="sec-sub">من توزيع المهمة إلى اعتمادها، كل خطوة لها صاحبها، وكل قرار له أثر في السجل.</p>
+  </div>
+
+  <div class="row3">
+    <article class="card">
+      <h3>صلاحيات يحكمها الخادم</h3>
+      <p>كل دور يرى ما يخصه فقط. لا زر مخفي ولا رابط مباشر يتجاوز ذلك.</p>
+      <div class="vis">
+        <svg class="orbit" viewBox="0 0 340 250" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+          <path d="M30 250 A140 140 0 0 1 310 250" fill="none" stroke="#D3E6E9" stroke-width="1.5"></path>
+          <path d="M75 250 A95 95 0 0 1 265 250" fill="none" stroke="#D3E6E9" stroke-width="1.5" stroke-dasharray="4 5"></path>
+          <path d="M120 250 A50 50 0 0 1 220 250" fill="#E2F3F2" stroke="#BFE3E0" stroke-width="1.5"></path>
+        </svg>
+        <div class="node" style="right:50%;top:22%"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#101830" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"></path><path d="M5 20V9l7-5 7 5v11"></path><path d="M10 20v-5h4v5"></path></svg></i>المدير التنفيذي</div>
+        <div class="node" style="right:16%;top:52%"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10B0A8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"></path><path d="M17 4.5a3.5 3.5 0 0 1 0 7"></path><path d="M19 14.8c1.4.8 2.2 2.6 2.5 5.2"></path></svg></i>مدير القسم</div>
+        <div class="node" style="right:84%;top:52%"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3D7BEA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1-4 4-6 8-6s7 2 8 6"></path></svg></i>عضو الفريق</div>
+        <div class="core"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7FE3DC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>تحقق من الخادم</div>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3>عوائق تصل إلى قرارك</h3>
+      <p>العائق الذي لا يُحل داخل القسم يُصعَّد إليك مع سببه ومن بلّغ عنه، وتسجّل قرارك عليه.</p>
+      <div class="vis">
+        <div class="inset zoom" style="inset:22px 16px auto"><img src="{{ url_for('static', filename='landing/blocker.jpg') }}" loading="lazy" alt="بطاقة عائق مصعّد بانتظار قرار المدير التنفيذي"></div>
+        <div class="float" style="left:16px;bottom:18px"><span>مُبلّغ: فهد · قسم التصميم</span><b>متأخرة 3 أيام</b></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3>الأقسام بلمحة واحدة</h3>
+      <p>إجمالي المهام ونسبة الإنجاز والمتأخر لكل قسم، بفلتر الشهر أو الربع.</p>
+      <div class="vis">
+        <div class="chart">
+          <div class="chart-top"><div>إجمالي المهام<b>13</b></div><span class="sel">هذا الشهر</span></div>
+          <div class="bars">
+            <div class="hi"><em class="eng">8</em><s style="height:150px"></s>التصميم</div>
+            <div><em class="eng">2</em><s style="height:40px"></s>الإعلام</div>
+            <div><em class="eng">2</em><s style="height:40px"></s>المالية</div>
+            <div><em class="eng">1</em><s style="height:22px"></s>الإدارة</div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div class="row2" id="lifecycle">
+    <article class="card">
+      <h3>مشاريع تعبر الأقسام</h3>
+      <p>اجمع مهام أكثر من قسم تحت مشروع واحد، وكل مهمة تبقى في قسمها وعند مسؤولها.</p>
+      <div class="vis tall">
+        <div class="inset zoom2">
+          <div class="bar"><div class="dots"><i style="background:#FF6159"></i><i style="background:#FFBD2E"></i><i style="background:#28C941"></i></div></div>
+          <img src="{{ url_for('static', filename='landing/project.jpg') }}" loading="lazy" alt="مهام مشروع حملة الشتاء من قسمي التصميم والإعلام">
+        </div>
+        <div class="float" style="right:16px;bottom:18px"><span>حملة الشتاء</span><b>قسمان · 5 مهام</b></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3>دورة حياة لا تتجاوز خطوة</h3>
+      <p>كل مهمة تمر بحالاتها بالترتيب، والاعتماد يمر بمدير القسم قبل أن تُغلق.</p>
+      <div class="vis tall">
+        <div class="inset zoom2"><img src="{{ url_for('static', filename='landing/dept-tasks.jpg') }}" loading="lazy" alt="جدول مهام قسم التصميم بحالاتها: مكتملة ومعاقة وقيد التنفيذ وبانتظار الاعتماد"></div>
+        <div class="flow">
+          <span class="st" style="background:#ECEFF3;color:#4A5568">جديدة</span><span class="arrow">←</span>
+          <span class="st" style="background:#E3EEFD;color:#2457B8">قيد التنفيذ</span><span class="arrow">←</span>
+          <span class="st" style="background:#EFE8FB;color:#6B3FB8">بانتظار الاعتماد</span><span class="arrow">←</span>
+          <span class="st" style="background:#E2F4EA;color:#1D7A46">مكتملة</span>
+          <span class="arrow">·</span>
+          <span class="st" style="background:#FBF0DA;color:#8A5A00">متوقفة</span>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div class="band" id="try">
+    <div>
+      <h2>جرّبها الآن بأحد الأدوار الثلاثة</h2>
+      <p>المنصة تعمل ببيانات تجريبية جاهزة: أقسام ومهام ومشاريع وعوائق. ادخل بأي حساب وشاهد كيف تتغير الواجهة والصلاحيات.</p>
+      <a class="cta" href="{{ url_for('auth.login') }}">فتح المنصة</a>
+    </div>
+    <div class="acc">
+      <div class="acc-row"><span>الدور</span><span style="text-align:right">البريد</span></div>
+      <div class="acc-row"><b>المدير التنفيذي</b><span class="eng">executive@ops.ng</span></div>
+      <div class="acc-row"><b>مدير قسم التصميم</b><span class="eng">admin.design@ops.ng</span></div>
+      <div class="acc-row"><b>عضو فريق</b><span class="eng">user.ops@design.ng</span></div>
+      <div class="acc-foot">كلمة المرور لكل الحسابات: <span class="eng" style="color:#FFFFFF">demo1234</span></div>
+    </div>
+  </div>
+
+  <footer class="ft">
+    <span class="word" style="font-size:18px">Clear<span>Ops</span></span>
+    <span>Flask · Postgres · Vercel — مشروع هاكاثون</span>
+    <a href="https://github.com/Mansour-G/ClearOps">GitHub</a>
+  </footer>
+</div>
+</section>
+
+</div>
+</body>
+</html>

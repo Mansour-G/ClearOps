@@ -3,7 +3,7 @@
 {% block anon %}
 <div class="auth-wrap">
   <div class="auth-card">
-    <div class="logo-pill">Clear<span class="ops">Ops</span></div>
+    <a class="logo-pill" href="{{ url_for('index') }}">Clear<span class="ops">Ops</span></a>
     <h2>{{ t('login') }}</h2>
     {% with messages = get_flashed_messages() %}
       {% for msg in messages %}<div class="flash warn">{{ msg }}</div>{% endfor %}
