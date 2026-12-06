@@ -254,6 +254,16 @@ dialog h3 { border-bottom: 1px solid var(--border); padding-bottom: 10px; margin
 .auth-card form { text-align: start; margin-top: 18px; }
 .auth-card .btn-primary { width: 100%; margin-top: 6px; }
 .auth-foot { color: var(--ink-2); font-size: 12.5px; margin-top: 18px; text-align: center; max-width: 520px; }
+/* demo credentials on the sign-in page */
+.demo-box { margin-top: 20px; padding: 14px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--sunken); text-align: start; }
+.demo-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; font-size: 13.5px; }
+.demo-head span { color: var(--ink-2); font-size: 12px; }
+.demo-row { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; margin-top: 6px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--card); font: inherit; color: var(--ink); cursor: pointer; text-align: start; }
+.demo-row:hover, .demo-row:focus-visible { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(16, 176, 168, .15); outline: none; }
+.demo-role { font-weight: 700; font-size: 13.5px; }
+.demo-mail { font-family: Inter, 'Segoe UI', sans-serif; font-size: 12.5px; color: var(--ink-2); min-width: 0; overflow-wrap: anywhere; }
+.demo-pass { margin-top: 10px; font-size: 12.5px; color: var(--ink-2); }
+.demo-pass code { font-family: Inter, 'Segoe UI', sans-serif; font-weight: 700; color: var(--teal-dark); background: var(--card); padding: 2px 8px; border-radius: 6px; border: 1px solid var(--border); }
 
 /* setup stepper */
 .stepper { display: flex; gap: 12px; justify-content: center; margin: 14px 0 22px; flex-wrap: wrap; }

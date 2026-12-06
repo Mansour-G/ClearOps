@@ -19,6 +19,15 @@
       </div>
       <button class="btn btn-primary">{{ t('enter') }}</button>
     </form>
+    <div class="demo-box">
+      <div class="demo-head"><b>{{ t('demo_accounts') }}</b><span>{{ t('demo_hint') }}</span></div>
+      {% for role, email in [('role_CEO', 'executive@ops.ng'), ('demo_role_manager', 'admin.design@ops.ng'), ('demo_role_member', 'user.ops@design.ng')] %}
+      <button type="button" class="demo-row" onclick="var f=document.querySelector('.auth-card form');f.email.value='{{ email }}';f.password.value='demo1234';f.querySelector('.btn-primary').focus()">
+        <span class="demo-role">{{ t(role) }}</span><span class="demo-mail" dir="ltr">{{ email }}</span>
+      </button>
+      {% endfor %}
+      <div class="demo-pass">{{ t('demo_password') }} <code dir="ltr">demo1234</code></div>
+    </div>
     <p class="muted" style="margin-top:14px">{{ t('login_hint') }}</p>
   </div>
   <p class="auth-foot">{{ t('login_footnote') }}</p>
